@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veille RAM Guinée</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f4f6f7;--panel:#fff;--ink:#14232b;--muted:#5a6b73;--line:#d9e0e3;--accent:#0b6e7f;--accent-ink:#fff;--S:#2f8f83;--I:#b57d12;--R:#c8452d;--bad-bg:#fbeae6;--ok-bg:#e6f3f0;--font:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--panel:#16252d;--ink:#e6eef1;--muted:#97a9b1;--line:#294048;--accent:#4cc3d6;--accent-ink:#0f1a20;--S:#4db5a8;--I:#e8b958;--R:#ee7a62;--bad-bg:#3a2320;--ok-bg:#183530}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);padding:0 16px 48px}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;padding-block:20px 8px}
+h1{font-size:24px;font-weight:600;margin:0}h2{font-size:15px;font-weight:600;margin:18px 0 6px}
+.muted,.hint{color:var(--muted);font-size:12.5px}
+label{display:flex;flex-direction:column;gap:3px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:0}
+select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 8px;min-width:0;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+.tab{font:inherit;font-weight:500;padding:9px 16px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);cursor:pointer}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:0 6px 6px 6px;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;max-width:380px;margin:60px auto}
+.card label{margin-top:12px}.card input{width:100%}
+button.p{font:inherit;font-weight:500;background:var(--accent);color:var(--accent-ink);border:none;border-radius:4px;padding:8px 14px;cursor:pointer}
+button.s{font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-block:14px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 12px}.kpi b{display:block;font:500 22px var(--mono)}.kpi span{font-size:12px;color:var(--muted)}.kpi.bad b{color:var(--R)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}.err{background:var(--bad-bg)}
+.bar{display:inline-block;height:8px;border-radius:2px;background:var(--R);vertical-align:middle;min-width:1px}
+.alert td:first-child{border-left:3px solid var(--R)}
+.msg{margin-top:10px;padding:8px 10px;border-radius:4px;background:var(--bad-bg);font-size:13px}.msg.ok{background:var(--ok-bg)}
+.drop{border:2px dashed var(--line);border-radius:6px;padding:22px 16px;text-align:center;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sir{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.sir button{font:500 13px var(--mono);border:none;background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
+.sir button[aria-pressed=true][data-v=S]{background:var(--S);color:#fff}.sir button[aria-pressed=true][data-v=I]{background:var(--I);color:#fff}.sir button[aria-pressed=true][data-v=R]{background:var(--R);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}.chip{border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}.chip b{font-family:var(--mono)}.chip button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap">
+
+<section id="vLogin" hidden>
+  <div class="card">
+    <h1 style="font-size:20px">Veille RAM Guinée</h1>
+    <p class="muted" style="margin:4px 0 0">Connexion réservée aux laboratoires, cliniciens et autorités.</p>
+    <form id="fLogin">
+      <label for="em">E-mail<input id="em" type="email" autocomplete="username" required></label>
+      <label for="pw">Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
+      <div class="row"><button class="p" id="bLogin" type="submit">Se connecter</button></div>
+      <div id="loginMsg"></div>
+    </form>
+  </div>
+</section>
+
+<section id="vApp" hidden>
+  <header>
+    <div><h1>Veille RAM Guinée</h1><span class="muted" id="who"></span></div>
+    <button class="s" id="bOut">Se déconnecter</button>
+  </header>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="dash" aria-selected="true">Tableau de bord</button>
+    <button class="tab" role="tab" data-t="imp" aria-selected="false">Importer un fichier</button>
+    <button class="tab" role="tab" data-t="sai" aria-selected="false">Saisir un antibiogramme</button>
+  </div>
+
+  <div class="panel" id="p-dash">
+    <div class="filters">
+      <label for="fg">Germe<select id="fg"></select></label>
+      <label for="fa">Antibiotique<select id="fa"></select></label>
+      <label for="fy">Année<select id="fy"></select></label>
+      <label for="fl">Laboratoire<select id="fl"></select></label>
+      <label for="fn">Minimum de tests<input id="fn" type="number" min="1" value="20" style="width:90px"></label>
+    </div>
+    <div id="dashOut"><p class="hint">Chargement…</p></div>
+  </div>
+
+  <div class="panel" id="p-imp" hidden>
+    <div class="row" style="margin-top:0"><label for="lab">Laboratoire<select id="lab"></select></label><span class="hint" id="labHint"></span></div>
+    <div class="drop" style="margin-top:12px"><p style="margin:0 0 10px">Déposez un fichier .xlsx ou .csv</p><input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Choisir un fichier"></div>
+    <p class="hint">Obligatoires : <b>Date de prélèvement, Sexe, Type d'échantillon, Germe</b>. Facultatives : Code Labo, Âge, puis une colonne par antibiotique (S, I ou R). Germe vide = culture négative. Aucun nom ni téléphone de patient.</p>
+    <div id="impOut"></div>
+  </div>
+
+  <div class="panel" id="p-sai" hidden>
+    <div class="grid">
+      <label for="fCode">Code labo<input type="text" id="fCode" autocomplete="off"></label>
+      <label for="fDate">Date de prélèvement<input type="date" id="fDate"></label>
+      <label for="fSexe">Sexe<select id="fSexe"><option value="">Non précisé</option><option value="F">Féminin</option><option value="M">Masculin</option></select></label>
+      <label for="fAge">Âge<span style="display:flex;gap:6px"><input type="number" id="fAge" min="0" max="110" step="1" style="width:80px"><select id="fUnit"><option value="ans">ans</option><option value="mois">mois</option></select></span></label>
+      <label for="fType">Échantillon<select id="fType"></select></label>
+      <label for="fGerm">Germe isolé<select id="fGerm"></select></label>
+    </div>
+    <h2>Antibiogramme</h2>
+    <div class="row"><label for="fAtb">Antibiotique<select id="fAtb"></select></label>
+      <div class="sir" role="group" aria-label="Résultat" id="fSir"><button type="button" data-v="S" aria-pressed="false">S</button><button type="button" data-v="I" aria-pressed="false">I</button><button type="button" data-v="R" aria-pressed="false">R</button></div>
+      <button class="s" id="addAtb" type="button">Ajouter</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="row"><button class="p" id="save">Ajouter au lot</button><span class="hint">Germe « Culture négative » : pas d'antibiogramme.</span></div>
+    <div id="saiMsg"></div>
+  </div>
+
+  <h2 id="hLot" hidden>Lot prêt à envoyer</h2>
+  <div class="panel" style="border-radius:6px" id="lot" hidden></div>
+</section>
+<p class="hint" id="boot">Chargement…</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SUPABASE_URL='https://gsdcghgdlghnmbtgltbc.supabase.co';
+const SUPABASE_KEY='sb_publishable_LDc_ZdAtoWJtajYo5nAtmA_BlXnuT4R'; // clé publique : la sécurité repose sur les règles RLS de la base
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unacc=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+const nk=s=>unacc(s).toLowerCase().replace(/\s+/g,' ').trim();
+const today=new Date().toISOString().slice(0,10);
+let ME=null,REF={labs:[],germes:[],atb:[]},GERM=new Map(),ATB=new Map(),LOT=[],AST=[],TR=null,SIRSEL='';
+
+/* ---------- Référentiel de types d'échantillon (valeurs déjà présentes en base) ---------- */
+const TYPES_LIST=['Urine','Selles','LCR','Sécrétion vaginale','Pus','Sperme','Hémoculture','Liquide de ponction',"Liquide d'ascite",'Liquide pleural','Frottis de gorge','Sécrétion urétrale','Liquide synovial','Liquide péritonéal','Crachat','Sécrétion conjonctivale','Prélèvement auriculaire','Plaie','Liquide articulaire','Aspiration bronchique','Tissu','Liquide péricardique','Sécrétion prostatique','Autre'];
+const TYPE_RX=[['ecbu|urine|sonde','Urine'],['coproc|selle','Selles'],['lcs|lcr|cephalo|cerebro','LCR'],['hemocult|^sang','Hémoculture'],['vagin','Sécrétion vaginale'],['uretr','Sécrétion urétrale'],['prostat','Sécrétion prostatique'],['sperm','Sperme'],['^pus','Pus'],['plaie','Plaie'],['auricul|otite','Prélèvement auriculaire'],['ascite','Liquide d\'ascite'],['pleur','Liquide pleural'],['synovial','Liquide synovial'],['articul','Liquide articulaire'],['pericard','Liquide péricardique'],['peritoni','Liquide péritonéal'],['ponction','Liquide de ponction'],['gorge|pharyn','Frottis de gorge'],['crachat','Crachat'],['bronch','Aspiration bronchique'],['conjonct','Sécrétion conjonctivale'],['tissu','Tissu']];
+const TYPEMAP=new Map(TYPES_LIST.map(t=>[nk(t),t]));
+function pType(v){const k=nk(v);if(TYPEMAP.has(k))return TYPEMAP.get(k);for(const [rx,n] of TYPE_RX)if(new RegExp(rx).test(k))return n;return null}
+
+/* ---------- Analyse des valeurs ---------- */
+function pSexe(v){const k=nk(v);if(/^f/.test(k))return 'F';if(/^m/.test(k))return 'M';return null}
+function pAge(v){if(typeof v==='number')return v>=0&&v<=110?v:null;const k=nk(v),m=k.match(/(\d+[.,]?\d*)/);if(!m)return null;let x=parseFloat(m[1].replace(',','.'));if(/mois/.test(k))x/=12;else if(/jour/.test(k))x/=365;return x>=0&&x<=110?Math.round(x*100)/100:null}
+function mk(y,mo,da){const d=new Date(Date.UTC(y,mo-1,da));return d.getUTCMonth()===mo-1&&d.getUTCDate()===da?d:null}
+function pDate(v){let d=null;if(v instanceof Date)d=v;else if(typeof v==='number'){d=new Date(Math.round((v-25569)*864e5))}else{const s=String(v).trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)d=mk(+m[3],+m[2],+m[1]);else{m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)d=mk(+m[1],+m[2],+m[3])}}
+  if(!d||isNaN(d))return null;const iso=new Date(d.getTime()-(v instanceof Date?d.getTimezoneOffset()*6e4:0)).toISOString().slice(0,10);return iso>='2015-01-01'&&iso<=today?iso:null}
+function pSIR(v){const k=nk(v);if(['s','sensible','sinsible','semsible'].includes(k))return 'S';if(['r','resistant','resitant','resintant'].includes(k))return 'R';if(['i','intermediaire','intrmediaire'].includes(k))return 'I';return null}
+function buildMaps(){
+  GERM=new Map(REF.germes.map(g=>[nk(g.nom),g]));
+  const al=[['e coli','Escherichia coli'],['e.coli','Escherichia coli'],['ecoli','Escherichia coli'],['k pneumoniae','Klebsiella pneumoniae'],['k.pneumoniae','Klebsiella pneumoniae'],['s aureus','Staphylococcus aureus'],['s.aureus','Staphylococcus aureus']];
+  al.forEach(([k,v])=>{const g=GERM.get(nk(v));if(g)GERM.set(k,g)});
+  ATB=new Map(REF.atb.map(a=>[nk(a.nom),a]));
+  [['cefoxitine','Céfoxitine'],['imipeneme','Imipénème'],['meropeneme','Méropénème'],['ertapeneme','Ertapénème'],['cefotaxime','Céfotaxime'],['nitrofurantoine','Nitrofurantoïne'],['levofloxacine','Lévofloxacine']].forEach(([k,v])=>{const a=ATB.get(nk(v));if(a)ATB.set(k,a)});
+}
+function validate(rows,labId){
+  const ok=[],rej=[],seen=new Set(),ignored=new Set();
+  const heads=rows.length?Object.keys(rows[0]):[];
+  const FIX={code:['code labo','code_labo','code'],date:['date de prelevement','date_prelevement','date'],sexe:['sexe'],age:['age','age (annee)','age_annees'],type:["type d'echantillons","type_echantillon","type d'echantillon",'echantillon'],germe:['germes isoles','germe','germe isole']};
+  const col={};for(const h of heads){const k=nk(h);let hit=false;for(const f in FIX)if(FIX[f].includes(k)){col[f]=h;hit=true}if(!hit&&!ATB.has(k))ignored.add(h)}
+  const atbCols=heads.filter(h=>ATB.has(nk(h)));
+  const miss=['date','sexe','type','germe'].filter(f=>!col[f]);
+  if(miss.length)return{ok,rej:[{ligne:1,erreurs:['Colonnes obligatoires absentes : '+miss.join(', ')]}],ignored:[...ignored],fatal:true,atbCols};
+  const blank=v=>v===undefined||v===null||String(v).trim()==='';
+  rows.forEach((r,i)=>{const L=i+2,err=[];
+    if(Object.values(r).every(blank))return;
+    const date=pDate(r[col.date]);if(!date)err.push('date de prélèvement invalide ou hors période');
+    const sexe=blank(r[col.sexe])?null:pSexe(r[col.sexe]);if(!blank(r[col.sexe])&&!sexe)err.push('sexe non reconnu (F ou M)');
+    const age=!col.age||blank(r[col.age])?null:pAge(r[col.age]);if(col.age&&!blank(r[col.age])&&age===null)err.push('âge invalide');
+    const type=blank(r[col.type])?null:pType(r[col.type]);if(!type)err.push("type d'échantillon inconnu");
+    let germe=null,culture='negative';const gv=blank(r[col.germe])?'':String(r[col.germe]);
+    if(gv&&!/absence|pas de croissance|aucun|^np$|non cultiv/.test(nk(gv))){germe=GERM.get(nk(gv))||null;culture='positive';if(!germe)err.push('germe inconnu : « '+gv+' »')}
+    const res=[];for(const h of atbCols){if(blank(r[h]))continue;const s=pSIR(r[h]);if(!s)err.push(h+' : valeur « '+r[h]+' » (attendu S, I ou R)');else res.push([ATB.get(nk(h)),s])}
+    if(culture==='negative'&&res.length)err.push('antibiogramme saisi sans germe');
+    if(culture==='positive'&&germe&&!res.length)err.push("germe sans aucun résultat d'antibiotique");
+    if(err.length){rej.push({ligne:L,erreurs:err});return}
+    const code=col.code&&!blank(r[col.code])?String(r[col.code]).trim():'';
+    const key=[labId,code,date,sexe,age,type,germe?.id,culture,res.map(x=>x[0].id+'='+x[1]).sort().join('|')].join('¦');
+    if(seen.has(key)){rej.push({ligne:L,erreurs:["doublon d'une ligne précédente"]});return}seen.add(key);
+    ok.push({ligne:L,laboratoire_id:labId,code_labo:code,date_prelevement:date,sexe,age_annees:age,type_echantillon:type,germe,culture,resultats:res})});
+  return{ok,rej,ignored:[...ignored],atbCols}}
+
+/* ---------- Connexion ---------- */
+function show(v){$('boot').hidden=true;$('vLogin').hidden=v!=='login';$('vApp').hidden=v!=='app'}
+async function afterLogin(session){
+  const {data:u,error}=await sb.from('utilisateurs').select('role,laboratoire_id,email').eq('id',session.user.id).maybeSingle();
+  if(error||!u){await sb.auth.signOut();show('login');$('loginMsg').innerHTML='<div class="msg">Ce compte n\'est rattaché à aucun profil. Contactez l\'administrateur.</div>';return}
+  ME=u;
+  const [l,g,a]=await Promise.all([sb.from('laboratoires').select('id,nom').order('nom'),sb.from('ref_germes').select('id,nom,groupe_gram').order('nom'),sb.from('ref_antibiotiques').select('id,nom,classe').order('nom')]);
+  if(l.error||g.error||a.error){show('login');$('loginMsg').innerHTML='<div class="msg">Chargement impossible. Réessayez.</div>';return}
+  REF={labs:l.data,germes:g.data,atb:a.data};buildMaps();
+  const lab=REF.labs.find(x=>x.id===u.laboratoire_id);
+  $('who').textContent=u.email+' · '+({admin:'Administrateur',laboratoire:'Laboratoire : '+(lab?lab.nom:'?'),clinicien:'Clinicien',autorite:'Autorité'}[u.role]||u.role);
+  const canWrite=u.role==='admin'||u.role==='laboratoire';
+  document.querySelector('[data-t=imp]').hidden=!canWrite;document.querySelector('[data-t=sai]').hidden=!canWrite;
+  const labs=u.role==='admin'?REF.labs.filter(x=>!/^Non attribu/.test(x.nom)):REF.labs.filter(x=>x.id===u.laboratoire_id);
+  $('lab').innerHTML=labs.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('');
+  $('lab').disabled=u.role!=='admin';
+  $('labHint').textContent=u.role==='admin'?'Les isolats seront rattachés à ce laboratoire.':'Vos isolats sont rattachés à votre laboratoire.';
+  $('fType').innerHTML=TYPES_LIST.map(t=>`<option>${esc(t)}</option>`).join('');
+  $('fGerm').innerHTML='<option value="">Culture négative</option>'+REF.germes.map(g=>`<option value="${g.id}">${esc(g.nom)}</option>`).join('');
+  $('fAtb').innerHTML=REF.atb.map(a=>`<option value="${a.id}">${esc(a.nom)}</option>`).join('');
+  show('app');renderLot();tab('dash');
+}
+$('fLogin').onsubmit=async e=>{e.preventDefault();$('bLogin').disabled=true;$('loginMsg').innerHTML='';
+  const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('bLogin').disabled=false;
+  if(error){$('loginMsg').innerHTML='<div class="msg">E-mail ou mot de passe incorrect.</div>';return}
+  $('pw').value='';await afterLogin(data.session)};
+$('bOut').onclick=async()=>{await sb.auth.signOut();ME=null;LOT=[];TR=null;show('login')};
+
+/* ---------- Onglets ---------- */
+function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  ['dash','imp','sai'].forEach(x=>$('p-'+x).hidden=x!==t);
+  const wr=t!=='dash';$('hLot').hidden=!wr;$('lot').hidden=!wr;if(!wr&&ME)loadDash()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* ---------- Tableau de bord ---------- */
+const INTR=[ // résistances naturelles à exclure des alertes (à faire valider par un microbiologiste)
+ [/klebsiella/,/^(ampicilline|amoxicilline|ticarcilline)$/],
+ [/pseudomonas|acinetobacter/,/^(ampicilline|amoxicilline|amoxicilline \+ acide clavulanique|c[eé]falotine|c[eé]furoxime|c[eé]fotaxime|ceftriaxone|ertap[eé]n[eè]me|trim[eé]thoprime|t[eé]tracycline|acide nalidixique|nitrofuranto[iï]ne|fosfomycine)/],
+ [/enterobacter|citrobacter|serratia|morganella|providencia/,/^(ampicilline|amoxicilline|amoxicilline \+ acide clavulanique|c[eé]falotine|c[eé]foxitine|c[eé]furoxime)$/],
+ [/proteus|morganella|providencia|serratia/,/^(colistine|t[eé]tracycline|tigec)/],
+ [/enterococcus/,/^(c[eé]|ceftri|ceftaz|aztr[eé]onam|clindamycine|lincomycine|gentamicine$|trim[eé]thoprime)/],
+ [/stenotrophomonas/,/^(imip|m[eé]rop|ertap|amikacine|gentamicine|tobramycine)/]];
+const intr=(g,a)=>{g=nk(g);a=nk(a);return INTR.some(([rg,ra])=>rg.test(g)&&ra.test(a))};
+const ENTERO=/escherichia|klebsiella|enterobacter|citrobacter|serratia|proteus|morganella|providencia|salmonella|raoultella|pantoea|kluyvera/;
+const CARBA=/^(imip|m[eé]rop|ertap)/;
+async function loadDash(){
+  if(TR){renderDash();return}
+  $('dashOut').innerHTML='<p class="hint">Chargement des données…</p>';
+  let all=[],from=0;
+  for(;;){const {data,error}=await sb.from('taux_resistance').select('*').range(from,from+999);
+    if(error){$('dashOut').innerHTML='<div class="msg">Données indisponibles : '+esc(error.message)+'</div>';return}
+    all=all.concat(data);if(data.length<1000)break;from+=1000}
+  TR=all;
+  const u=(k)=>[...new Set(TR.map(r=>r[k]))].filter(x=>x!=null);
+  const opt=(a,all)=>`<option value="">${all}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('fg').innerHTML=opt(u('germe').sort(),'Tous les germes');
+  $('fa').innerHTML=opt(u('antibiotique').sort(),'Tous les antibiotiques');
+  $('fy').innerHTML=opt(u('annee').sort((a,b)=>b-a),'Toutes les années');
+  $('fl').innerHTML=opt(u('laboratoire').sort(),'Tous les laboratoires');
+  ['fg','fa','fy','fl','fn'].forEach(id=>$(id).onchange=renderDash);
+  renderDash();
+}
+function renderDash(){
+  if(!TR)return;
+  const g=$('fg').value,a=$('fa').value,y=$('fy').value,l=$('fl').value,min=Math.max(1,+$('fn').value||20);
+  const m=new Map();let tot=0;
+  TR.forEach(r=>{if(g&&r.germe!==g||a&&r.antibiotique!==a||y&&String(r.annee)!==y||l&&r.laboratoire!==l)return;
+    const k=r.germe+'¦'+r.antibiotique;let o=m.get(k);if(!o){o={germe:r.germe,atb:r.antibiotique,n:0,r:0,i:0};m.set(k,o)}o.n+=r.n_tests;o.r+=r.n_r;o.i+=r.n_i;tot+=r.n_tests});
+  const rows=[...m.values()].filter(o=>o.n>=min).map(o=>({...o,p:o.r/o.n,intr:intr(o.germe,o.atb)}));
+  rows.sort((x,y2)=>y2.p-x.p||y2.n-x.n);
+  const alerts=rows.filter(o=>!o.intr&&(o.p>=.5||(ENTERO.test(nk(o.germe))&&CARBA.test(nk(o.atb))&&o.r>0)));
+  let h=`<div class="kpis"><div class="kpi"><b>${tot.toLocaleString('fr-FR')}</b><span>résultats S/I/R</span></div><div class="kpi"><b>${rows.length}</b><span>combinaisons germe × antibiotique (≥ ${min} tests)</span></div><div class="kpi ${alerts.length?'bad':''}"><b>${alerts.length}</b><span>alertes (≥ 50 % R, ou carbapénème chez une entérobactérie)</span></div></div>`;
+  const line=(o,cls)=>`<tr class="${cls}"><td>${esc(o.germe)}</td><td>${esc(o.atb)}${o.intr?' <span class="hint">(résistance naturelle)</span>':''}</td><td class="m">${o.n}</td><td class="m">${(o.p*100).toFixed(1)} %</td><td><span class="bar" style="width:${Math.round(o.p*120)}px"></span></td></tr>`;
+  const head='<thead><tr><th>Germe</th><th>Antibiotique</th><th>Tests</th><th>% R</th><th></th></tr></thead>';
+  if(alerts.length)h+=`<h2>Alertes</h2><div class="scroll"><table>${head}<tbody>${alerts.slice(0,30).map(o=>line(o,'alert')).join('')}</tbody></table></div>`;
+  h+=`<h2>Toutes les combinaisons</h2><div class="scroll"><table>${head}<tbody>${rows.slice(0,300).map(o=>line(o,'')).join('')||'<tr><td colspan="5" class="hint">Aucune combinaison avec ce minimum de tests.</td></tr>'}</tbody></table></div>${rows.length>300?`<p class="hint">300 premières lignes sur ${rows.length}. Affinez avec les filtres.</p>`:''}<p class="hint">Les résistances naturelles sont exclues des alertes. La liste est à faire valider par un microbiologiste.</p>`;
+  $('dashOut').innerHTML=h;
+}
+
+/* ---------- Lot, saisie, import ---------- */
+const lk=r=>[r.laboratoire_id,r.code_labo,r.date_prelevement,r.sexe,r.age_annees,r.type_echantillon,r.germe?.id,r.culture,r.resultats.map(x=>x[0].id+'='+x[1]).sort().join('|')].join('¦');
+function addToLot(ok){let n=0,d=0;const seen=new Set(LOT.map(lk));ok.forEach(r=>{const k=lk(r);if(seen.has(k)){d++;return}seen.add(k);LOT.push(r);n++});return[n,d]}
+function handleRows(rows){
+  const v=validate(rows,+$('lab').value);
+  if(v.fatal){$('impOut').innerHTML=`<div class="msg">${esc(v.rej[0].erreurs[0])}</div>`;return}
+  const [n,d]=addToLot(v.ok);
+  let h=`<div class="kpis"><div class="kpi"><b>${rows.length}</b><span>lignes lues</span></div><div class="kpi"><b>${v.ok.length}</b><span>lignes valides</span></div><div class="kpi ${v.rej.length?'bad':''}"><b>${v.rej.length}</b><span>lignes refusées</span></div><div class="kpi"><b>${v.atbCols.length}</b><span>antibiotiques reconnus</span></div></div>`;
+  if(n||d)h+=`<div class="msg ok">${n} isolat(s) ajouté(s) au lot${d?`, ${d} déjà présent(s)`:''}.</div>`;
+  if(v.ignored.length)h+=`<p class="hint">Colonnes ignorées : ${v.ignored.map(esc).join(', ')}</p>`;
+  if(v.rej.length)h+=`<h2>Lignes refusées</h2><div class="scroll"><table><thead><tr><th>Ligne</th><th>Raison</th></tr></thead><tbody>${v.rej.slice(0,200).map(r=>`<tr class="err"><td class="m">${r.ligne}</td><td>${r.erreurs.map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table></div>${v.rej.length>200?`<p class="hint">+ ${v.rej.length-200} autres lignes refusées</p>`:''}<p class="hint">Corrigez ces lignes dans votre fichier et importez-le à nouveau : les lignes déjà dans le lot ne sont pas comptées deux fois.</p>`;
+  $('impOut').innerHTML=h;renderLot()}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});handleRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:true}))}catch(x){$('impOut').innerHTML='<div class="msg">Fichier illisible. Vérifiez qu\'il s\'agit d\'un .xlsx ou .csv.</div>'}};
+  rd.readAsArrayBuffer(f);e.target.value=''};
+document.querySelectorAll('#fSir button').forEach(b=>b.onclick=()=>{SIRSEL=b.dataset.v;document.querySelectorAll('#fSir button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function chips(){$('chips').innerHTML=AST.map((a,i)=>`<span class="chip">${esc(a[0].nom)} <b>${a[1]}</b><button type="button" aria-label="Retirer ${esc(a[0].nom)}" data-i="${i}">×</button></span>`).join('');document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{AST.splice(+b.dataset.i,1);chips()})}
+$('addAtb').onclick=()=>{if(!SIRSEL){$('saiMsg').innerHTML='<div class="msg">Choisissez S, I ou R.</div>';return}$('saiMsg').innerHTML='';
+  const a=REF.atb.find(x=>x.id===+$('fAtb').value),i=AST.findIndex(x=>x[0].id===a.id);if(i>=0)AST[i][1]=SIRSEL;else AST.push([a,SIRSEL]);chips()};
+$('save').onclick=()=>{const g=$('fGerm').value?REF.germes.find(x=>x.id===+$('fGerm').value).nom:'';
+  const row={'Code Labo':$('fCode').value,'Date de prélèvement':$('fDate').value,'Sexe':$('fSexe').value,'Age':$('fAge').value===''?'':($('fAge').value+' '+$('fUnit').value),"Type d'échantillon":$('fType').value,'Germe':g};
+  AST.forEach(a=>row[a[0].nom]=a[1]);
+  const v=validate([row],+$('lab').value);if(v.rej.length){$('saiMsg').innerHTML=`<div class="msg">${v.rej[0].erreurs.map(esc).join('<br>')}</div>`;return}
+  const [n]=addToLot(v.ok);$('saiMsg').innerHTML=`<div class="msg ok">${n?'Isolat ajouté au lot.':'Cet isolat est déjà dans le lot.'}</div>`;AST=[];chips();$('fCode').value='';renderLot()};
+function renderLot(){
+  const el=$('lot');
+  if(!LOT.length){el.innerHTML='<p class="hint" style="margin:0">Aucun isolat pour le moment.</p>';return}
+  const pos=LOT.filter(r=>r.culture==='positive').length,nr=LOT.reduce((s,r)=>s+r.resultats.length,0);
+  el.innerHTML=`<div class="kpis" style="margin-top:0"><div class="kpi"><b>${LOT.length}</b><span>isolats</span></div><div class="kpi"><b>${pos}</b><span>cultures positives</span></div><div class="kpi"><b>${nr}</b><span>résultats S/I/R</span></div></div>
+  <div class="scroll"><table><thead><tr><th>Code</th><th>Date</th><th>Sexe</th><th>Âge</th><th>Échantillon</th><th>Germe</th><th>R / testés</th></tr></thead><tbody>${LOT.slice(-8).reverse().map(r=>`<tr><td class="m">${esc(r.code_labo||'-')}</td><td class="m">${r.date_prelevement}</td><td>${r.sexe||'-'}</td><td class="m">${r.age_annees??'-'}</td><td>${esc(r.type_echantillon)}</td><td>${esc(r.germe?r.germe.nom:'Négative')}</td><td class="m">${r.resultats.filter(x=>x[1]==='R').length} / ${r.resultats.length}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="p" id="bSend">Envoyer ${LOT.length} isolat(s) à la base</button><button class="s" id="bClr">Vider le lot</button></div><div id="sendMsg"></div>`;
+  $('bClr').onclick=()=>{LOT=[];renderLot()};$('bSend').onclick=send}
+async function send(){
+  const btn=$('bSend');btn.disabled=true;const msg=$('sendMsg');let done=0;
+  try{
+    for(let i=0;i<LOT.length;i+=300){
+      const part=LOT.slice(i,i+300);
+      const payload=part.map(r=>({laboratoire_id:r.laboratoire_id,date_prelevement:r.date_prelevement,sexe:r.sexe,age_annees:r.age_annees,type_echantillon:r.type_echantillon,germe_id:r.germe?r.germe.id:null,culture:r.culture,source:'Saisie web',id_origine:r.code_labo||null}));
+      const {data,error}=await sb.from('isolats').insert(payload).select('id');
+      if(error)throw error;
+      const res=[];part.forEach((r,j)=>r.resultats.forEach(([a,s])=>res.push({isolat_id:data[j].id,antibiotique_id:a.id,resultat:s})));
+      for(let k=0;k<res.length;k+=1000){const {error:e2}=await sb.from('resultats_ast').insert(res.slice(k,k+1000));if(e2)throw e2}
+      done+=part.length;msg.innerHTML=`<div class="msg ok">${done} / ${LOT.length} envoyé(s)…</div>`}
+    msg.innerHTML=`<div class="msg ok">${done} isolat(s) enregistré(s) dans la base.</div>`;LOT=[];TR=null;setTimeout(renderLot,2500);
+  }catch(e){msg.innerHTML=`<div class="msg">Envoi interrompu après ${done} isolat(s) : ${esc(e.message||e)}. Les ${done} premiers sont enregistrés ; ne renvoyez pas le même fichier sans prévenir l'administrateur.</div>`;
+    LOT=LOT.slice(done);btn.disabled=false}
+}
+
+/* ---------- Démarrage ---------- */
+(async()=>{const {data}=await sb.auth.getSession();if(data.session)await afterLogin(data.session);else show('login')})();
+</script>
+</body></html>
