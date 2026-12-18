@@ -32,6 +32,8 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 td.m{font-family:var(--mono);white-space:nowrap}.err{background:var(--bad-bg)}
 .bar{display:inline-block;height:8px;border-radius:2px;background:var(--R);vertical-align:middle;min-width:1px}
 .alert td:first-child{border-left:3px solid var(--R)}
+.crit{border:2px solid var(--R);background:var(--bad-bg);border-radius:6px;padding:10px 12px;margin-bottom:12px}
+.tag{display:inline-block;font:500 11px var(--mono);padding:1px 6px;border-radius:3px;border:1px solid var(--line)}.tag.c{border-color:var(--R);color:var(--R)}
 .msg{margin-top:10px;padding:8px 10px;border-radius:4px;background:var(--bad-bg);font-size:13px}.msg.ok{background:var(--ok-bg)}
 .drop{border:2px dashed var(--line);border-radius:6px;padding:22px 16px;text-align:center;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
@@ -41,6 +43,19 @@ td.m{font-family:var(--mono);white-space:nowrap}.err{background:var(--bad-bg)}
 .sir button[aria-pressed=true][data-v=S]{background:var(--S);color:#fff}.sir button[aria-pressed=true][data-v=I]{background:var(--I);color:#fff}.sir button[aria-pressed=true][data-v=R]{background:var(--R);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}.chip{border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}.chip b{font-family:var(--mono)}.chip button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0}
 [hidden]{display:none!important}
+.toast{position:fixed;right:16px;bottom:16px;max-width:360px;padding:10px 14px;border-radius:6px;font-size:13px;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.25);color:#fff}
+.toast.ok{background:var(--S)}.toast.bad{background:var(--R)}
+.box{border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:14px}
+.ana{border-top:1px solid var(--line);padding:10px 0}
+.chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;margin:6px 0}
+label.chk{flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+label.chk input{padding:0}
+details>summary{cursor:pointer;padding:4px 0}
+.nav2{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tab.ram{font-size:13px}
+.tabsep{align-self:center;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:0 6px}
+@media print{header,.tabs,.toast{display:none}}
+
 </style></head><body>
 <div class="wrap">
 
@@ -63,12 +78,44 @@ td.m{font-family:var(--mono);white-space:nowrap}.err{background:var(--bad-bg)}
     <button class="s" id="bOut">Se déconnecter</button>
   </header>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-t="dash" aria-selected="true">Tableau de bord</button>
-    <button class="tab" role="tab" data-t="imp" aria-selected="false">Importer un fichier</button>
-    <button class="tab" role="tab" data-t="sai" aria-selected="false">Saisir un antibiogramme</button>
+    <button class="tab" role="tab" data-t="home" aria-selected="false">Accueil</button>
+    <button class="tab" role="tab" data-t="pat" aria-selected="false">Patients</button>
+    <button class="tab" role="tab" data-t="dem" aria-selected="false">Demandes</button>
+    <button class="tab" role="tab" data-t="pai" aria-selected="false">Paillasse</button>
+    <button class="tab" role="tab" data-t="cai" aria-selected="false">Caisse</button>
+    <button class="tab" role="tab" data-t="cat" aria-selected="false">Catalogue</button>
+    <button class="tab" role="tab" data-t="sto" aria-selected="false">Stock</button>
+    <button class="tab" role="tab" data-t="qua" aria-selected="false">Qualité</button>
+    <span class="tabsep" id="sepRam">Surveillance RAM</span>
+    <button class="tab ram" role="tab" data-t="dash" aria-selected="true">Tableau de bord</button>
+    <button class="tab ram" role="tab" data-t="imp" aria-selected="false">Importer un fichier</button>
+    <button class="tab ram" role="tab" data-t="sai" aria-selected="false">Saisir un antibiogramme</button>
+    <button class="tab ram" role="tab" data-t="phe" aria-selected="false">Phénotypes à confirmer</button>
   </div>
 
-  <div class="panel" id="p-dash">
+
+  <div class="panel" id="p-home" hidden><div id="homeOut"><p class="hint">Chargement…</p></div></div>
+  <div class="panel" id="p-pat" hidden>
+    <div class="row" style="margin-top:0"><label for="patQ" style="flex:1;min-width:220px">Rechercher<input id="patQ" placeholder="Nom, prénom, n° patient, téléphone" autocomplete="off"></label><button class="p" data-act="pat-form">Nouveau patient</button></div>
+    <div id="patForm"></div><div id="patOut" style="margin-top:10px"></div>
+  </div>
+  <div class="panel" id="p-dem" hidden>
+    <div class="row" style="margin-top:0"><label for="demF">Statut<select id="demF"><option value="">Toutes</option><option value="enregistree">Enregistrées</option><option value="prelevee">Prélevées</option><option value="recue">Reçues</option><option value="en_cours">En cours</option><option value="validee">Validées</option><option value="rendue">Rendues</option><option value="annulee">Annulées</option></select></label><span class="hint">Pour créer une demande, choisissez d'abord un patient (onglet Patients).</span></div>
+    <div id="demForm"></div><div id="demOut" style="margin-top:10px"></div><div id="demDetail"></div>
+  </div>
+  <div class="panel" id="p-pai" hidden>
+    <div class="row" style="margin-top:0"><label for="paiF">État<select id="paiF"><option value="">Tout ce qui reste à faire</option><option value="a_saisir">À saisir</option><option value="saisi">À valider (technique)</option><option value="valide_tech">À valider (biologiste)</option></select></label></div>
+    <div id="paiOut" style="margin-top:10px"></div>
+  </div>
+  <div class="panel" id="p-cai" hidden>
+    <div class="row" style="margin-top:0"><label for="caiF">Afficher<select id="caiF"><option value="reste">Factures à encaisser</option><option value="tout">Toutes les factures</option></select></label></div>
+    <div id="caiOut" style="margin-top:10px"></div>
+  </div>
+  <div class="panel" id="p-cat" hidden><div id="catOut"></div></div>
+  <div class="panel" id="p-sto" hidden><div id="stoOut"></div></div>
+  <div class="panel" id="p-qua" hidden><div id="quaOut"></div></div>
+
+  <div class="panel" id="p-dash" hidden>
     <div class="filters">
       <label for="fg">Germe<select id="fg"></select></label>
       <label for="fa">Antibiotique<select id="fa"></select></label>
@@ -104,10 +151,22 @@ td.m{font-family:var(--mono);white-space:nowrap}.err{background:var(--bad-bg)}
     <div id="saiMsg"></div>
   </div>
 
+  <div class="panel" id="p-phe" hidden>
+    <div id="pheAlert"></div>
+    <div class="filters">
+      <label for="pp">Phénotype<select id="pp"><option value="">Tous</option><option value="SARM">SARM</option><option value="VRE">VRE</option><option value="CARBA">Carbapénémase</option><option value="BLSE">BLSE</option><option value="MLSB_IND">Test D (clindamycine)</option></select></label>
+      <label for="ps">Statut<select id="ps"><option value="suspect">À confirmer</option><option value="confirme">Confirmés</option><option value="infirme">Infirmés</option></select></label>
+      <label for="pl">Laboratoire<select id="pl"></select></label>
+    </div>
+    <div id="pheOut"><p class="hint">Chargement…</p></div>
+    <div id="pheForm"></div>
+  </div>
+
   <h2 id="hLot" hidden>Lot prêt à envoyer</h2>
   <div class="panel" style="border-radius:6px" id="lot" hidden></div>
 </section>
 <p class="hint" id="boot">Chargement…</p>
+<div id="toast" class="toast" hidden role="status"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -173,16 +232,19 @@ function validate(rows,labId){
 /* ---------- Connexion ---------- */
 function show(v){$('boot').hidden=true;$('vLogin').hidden=v!=='login';$('vApp').hidden=v!=='app'}
 async function afterLogin(session){
-  const {data:u,error}=await sb.from('utilisateurs').select('role,laboratoire_id,email').eq('id',session.user.id).maybeSingle();
+  const {data:u,error}=await sb.from('utilisateurs').select('role,laboratoire_id,email,fonction').eq('id',session.user.id).maybeSingle();
   if(error||!u){await sb.auth.signOut();show('login');$('loginMsg').innerHTML='<div class="msg">Ce compte n\'est rattaché à aucun profil. Contactez l\'administrateur.</div>';return}
   ME=u;
   const [l,g,a]=await Promise.all([sb.from('laboratoires').select('id,nom').order('nom'),sb.from('ref_germes').select('id,nom,groupe_gram').order('nom'),sb.from('ref_antibiotiques').select('id,nom,classe').order('nom')]);
   if(l.error||g.error||a.error){show('login');$('loginMsg').innerHTML='<div class="msg">Chargement impossible. Réessayez.</div>';return}
   REF={labs:l.data,germes:g.data,atb:a.data};buildMaps();
   const lab=REF.labs.find(x=>x.id===u.laboratoire_id);
-  $('who').textContent=u.email+' · '+({admin:'Administrateur',laboratoire:'Laboratoire : '+(lab?lab.nom:'?'),clinicien:'Clinicien',autorite:'Autorité'}[u.role]||u.role);
+  $('who').textContent=u.email+' · '+({admin:'Administrateur',laboratoire:'Laboratoire : '+(lab?lab.nom:'?')+' ('+({biologiste:'biologiste',technicien:'technicien',accueil:'accueil',caissier:'caissier',responsable_qualite:'resp. qualité'}[u.fonction]||u.fonction)+')',clinicien:'Clinicien',autorite:'Autorité'}[u.role]||u.role);
   const canWrite=u.role==='admin'||u.role==='laboratoire';
-  document.querySelector('[data-t=imp]').hidden=!canWrite;document.querySelector('[data-t=sai]').hidden=!canWrite;
+  const isLab=u.role==='laboratoire';['home','pat','dem','pai','cai','cat','sto','qua'].forEach(t=>document.querySelector('[data-t='+t+']').hidden=!isLab);$('sepRam').hidden=!isLab;
+  document.querySelector('[data-t=imp]').hidden=!canWrite;document.querySelector('[data-t=sai]').hidden=!canWrite;document.querySelector('[data-t=phe]').hidden=!canWrite;
+  $('pl').innerHTML='<option value="">Tous</option>'+(u.role==='admin'?REF.labs:REF.labs.filter(x=>x.id===u.laboratoire_id)).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('');
+  $('pheForm').innerHTML='';PHE_ROWS=[];
   const labs=u.role==='admin'?REF.labs.filter(x=>!/^Non attribu/.test(x.nom)):REF.labs.filter(x=>x.id===u.laboratoire_id);
   $('lab').innerHTML=labs.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('');
   $('lab').disabled=u.role!=='admin';
@@ -190,19 +252,20 @@ async function afterLogin(session){
   $('fType').innerHTML=TYPES_LIST.map(t=>`<option>${esc(t)}</option>`).join('');
   $('fGerm').innerHTML='<option value="">Culture négative</option>'+REF.germes.map(g=>`<option value="${g.id}">${esc(g.nom)}</option>`).join('');
   $('fAtb').innerHTML=REF.atb.map(a=>`<option value="${a.id}">${esc(a.nom)}</option>`).join('');
-  show('app');renderLot();tab('dash');
+  show('app');renderLot();CAT=[];PRESC=[];DD=null;tab(isLab?'home':'dash');
 }
 $('fLogin').onsubmit=async e=>{e.preventDefault();$('bLogin').disabled=true;$('loginMsg').innerHTML='';
   const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
   $('bLogin').disabled=false;
   if(error){$('loginMsg').innerHTML='<div class="msg">E-mail ou mot de passe incorrect.</div>';return}
   $('pw').value='';await afterLogin(data.session)};
-$('bOut').onclick=async()=>{await sb.auth.signOut();ME=null;LOT=[];TR=null;show('login')};
+$('bOut').onclick=async()=>{await sb.auth.signOut();ME=null;LOT=[];TR=null;DD=null;CAT=[];PRESC=[];['patOut','demOut','demDetail','demForm','patForm','paiOut','caiOut','catOut','stoOut','quaOut','homeOut'].forEach(i=>$(i).innerHTML='');show('login')};
 
 /* ---------- Onglets ---------- */
+const PANELS=['home','pat','dem','pai','cai','cat','sto','qua','dash','imp','sai','phe'];
 function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  ['dash','imp','sai'].forEach(x=>$('p-'+x).hidden=x!==t);
-  const wr=t!=='dash';$('hLot').hidden=!wr;$('lot').hidden=!wr;if(!wr&&ME)loadDash()}
+  PANELS.forEach(x=>$('p-'+x).hidden=x!==t);
+  const wr=t==='imp'||t==='sai';$('hLot').hidden=!wr;$('lot').hidden=!wr;if(t==='dash'&&ME)loadDash();if(t==='phe'&&ME)loadPhe();if(ME&&ME.role==='laboratoire')tabLoad(t)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 /* ---------- Tableau de bord ---------- */
@@ -297,6 +360,321 @@ async function send(){
   }catch(e){msg.innerHTML=`<div class="msg">Envoi interrompu après ${done} isolat(s) : ${esc(e.message||e)}. Les ${done} premiers sont enregistrés ; ne renvoyez pas le même fichier sans prévenir l'administrateur.</div>`;
     LOT=LOT.slice(done);btn.disabled=false}
 }
+
+/* ---------- Phénotypes : confirmation ---------- */
+const PHE_NOM={SARM:'SARM',VRE:'VRE',CARBA:'Carbapénémase',BLSE:'BLSE',MLSB_IND:'Test D'};
+const PHE_METH={
+ SARM:['Disque de céfoxitine 30 µg','CMI oxacilline','Milieu chromogène','PCR mecA / PBP2a'],
+ VRE:['CMI vancomycine (microdilution)','E-test vancomycine','Milieu chromogène VRE','PCR vanA / vanB'],
+ CARBA:['mCIM','eCIM (métallo-β-lactamase)','Synergie SMA','Milieu chromogène','PCR'],
+ BLSE:['Disques combinés + acide clavulanique','Double disque (trou de serrure)','E-test BLSE'],
+ MLSB_IND:['Test D (érythromycine / clindamycine)']};
+const PHE_HINT={SARM:'Céfoxitine 30 µg : résistant si zone ≤ 21 mm (staphylocoques à coagulase négative : ≤ 24 mm).',
+ VRE:'Vancomycine : résistant si zone ≤ 14 mm. Relire à 48 h pour VanB.',
+ CARBA:'mCIM : 6–15 mm ou micro-colonies = positif ; 16–18 mm = indéterminé ; ≥ 19 mm = négatif. eCIM : ≥ 5 mm de plus = métallo-β-lactamase.',
+ BLSE:'Disques combinés : zone ≥ 5 mm de plus avec acide clavulanique = BLSE. Contrôles : K. pneumoniae ATCC 700603, E. coli ATCC 25922.',
+ MLSB_IND:'Test D positif (zone de clindamycine aplatie) : rendre la clindamycine résistante.'};
+let PHE_ROWS=[];
+const STAT={suspect:'À confirmer',confirme:'Confirmé',infirme:'Infirmé'};
+const labName=id=>(REF.labs.find(x=>x.id===id)||{}).nom||'?';
+async function loadPhe(){
+  ['pp','ps','pl'].forEach(id=>$(id).onchange=loadPhe);
+  $('pheOut').innerHTML='<p class="hint">Chargement…</p>';
+  const lab=$('pl').value,ph=$('pp').value,st=$('ps').value;
+  // bandeau d'alerte : critiques
+  const base=()=>{let q=sb.from('phenotypes_suspects').select('*',{count:'exact'});if(lab)q=q.eq('laboratoire_id',+lab);return q};
+  const [cf,cs,main]=await Promise.all([
+    base().eq('critique',true).eq('statut','confirme').order('date_prelevement',{ascending:false}).limit(10),
+    base().eq('critique',true).eq('statut','suspect').limit(1),
+    (()=>{let q=base().eq('statut',st);if(ph)q=q.eq('phenotype',ph);return q.order('critique',{ascending:false}).order('date_prelevement',{ascending:false}).limit(100)})()]);
+  if(main.error){$('pheOut').innerHTML='<div class="msg">Données indisponibles : '+esc(main.error.message)+'</div>';return}
+  let a='';
+  if((cf.count||0)>0)a+=`<div class="crit"><b>Alerte critique : ${cf.count} phénotype(s) confirmé(s) (SARM, VRE ou carbapénémase).</b><br>Prévenir par téléphone le responsable de la lutte contre la RAM et l'autorité sanitaire, sans attendre.<ul style="margin:6px 0 0;padding-left:18px">${cf.data.slice(0,5).map(r=>`<li>${esc(PHE_NOM[r.phenotype])} · ${esc(r.germe)} · ${esc(labName(r.laboratoire_id))} · ${esc(r.date_prelevement)}</li>`).join('')}</ul></div>`;
+  if((cs.count||0)>0)a+=`<div class="msg" style="margin:0 0 12px"><b>${cs.count}</b> suspect(s) critique(s) (SARM, VRE, carbapénémase) restent à confirmer.</div>`;
+  $('pheAlert').innerHTML=a;
+  PHE_ROWS=main.data;
+  if(!PHE_ROWS.length){$('pheOut').innerHTML='<p class="hint">Aucun isolat dans cette catégorie.</p>';return}
+  $('pheOut').innerHTML=`<p class="hint">${main.count} isolat(s)${main.count>100?', 100 premiers affichés (les critiques et les plus récents d\'abord)':''}.</p><div class="scroll"><table><thead><tr><th>Phénotype</th><th>Germe</th><th>Laboratoire</th><th>Date</th><th>Code</th><th>Statut</th><th></th></tr></thead><tbody>${PHE_ROWS.map((r,i)=>`<tr><td>${esc(PHE_NOM[r.phenotype])}${r.critique?' <span class="tag c">critique</span>':''}</td><td>${esc(r.germe)}</td><td>${esc(labName(r.laboratoire_id))}</td><td class="m">${esc(r.date_prelevement)}</td><td class="m">${esc(r.code_labo||'-')}</td><td>${esc(STAT[r.statut])}</td><td><button class="s" data-i="${i}">Saisir</button></td></tr>`).join('')}</tbody></table></div>`;
+  document.querySelectorAll('#pheOut button[data-i]').forEach(b=>b.onclick=()=>pheForm(+b.dataset.i));
+}
+function pheForm(i){
+  const r=PHE_ROWS[i];
+  $('pheForm').innerHTML=`<h2>Confirmation : ${esc(PHE_NOM[r.phenotype])} · ${esc(r.germe)} · ${esc(r.date_prelevement)}</h2>
+  <p class="hint">${esc(r.signal||'')}<br>${esc(PHE_HINT[r.phenotype]||'')}<br>Valeurs issues du cours (CLSI) : à vérifier avec CLSI M100 / EUCAST et le programme national.</p>
+  <div class="grid">
+    <label for="phM">Méthode<select id="phM">${(PHE_METH[r.phenotype]||[]).map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
+    <label for="phS">Résultat<select id="phS"><option value="confirme">Confirmé</option><option value="infirme">Non confirmé (infirmé)</option><option value="suspect">Indéterminé (reste à confirmer)</option></select></label>
+    <label for="phD">Zone (mm), facultatif<input type="number" id="phD" min="0" max="60" step="1"></label>
+    <label for="phC">Commentaire<input type="text" id="phC" maxlength="300"></label>
+  </div>
+  <div class="row"><button class="p" id="phSave">Enregistrer</button><button class="s" id="phCancel">Annuler</button></div><div id="phMsg"></div>`;
+  $('phCancel').onclick=()=>{$('pheForm').innerHTML=''};
+  $('phSave').onclick=async()=>{
+    $('phSave').disabled=true;
+    const d=$('phD').value;
+    const {error}=await sb.from('isolat_phenotypes').upsert({isolat_id:r.isolat_id,phenotype:r.phenotype,statut:$('phS').value,methode:$('phM').value,date_confirmation:today,resultat_mm:d===''?null:+d,commentaire:$('phC').value.trim()||null,maj_le:new Date().toISOString()},{onConflict:'isolat_id,phenotype'});
+    if(error){$('phMsg').innerHTML='<div class="msg">Enregistrement impossible : '+esc(error.message)+'</div>';$('phSave').disabled=false;return}
+    $('pheForm').innerHTML='<div class="msg ok">Confirmation enregistrée.</div>';loadPhe()};
+  $('pheForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ====================== LOGICIEL DE LABORATOIRE ====================== */
+const money=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
+const dtf=s=>s?new Date(s).toLocaleDateString('fr-FR'):'';
+const dtt=s=>s?new Date(s).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
+const asArr=x=>Array.isArray(x)?x:(x?[x]:[]);
+const nz=v=>v===''||v==null?null:v;
+let TOAST_T;
+function toast(m,okk=true){const t=$('toast');t.textContent=m;t.className='toast '+(okk?'ok':'bad');t.hidden=false;clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>{t.hidden=true},5000)}
+async function ok(p){const r=await p;if(r.error)throw r.error;return r}
+const safe=fn=>async(...a)=>{try{return await fn(...a)}catch(e){toast((e&&e.message)||String(e),false)}};
+const ACT={},FORM={},LOAD={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)safe(f)(b.dataset,b)});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const h=FORM[f.dataset.form];if(h)safe(h)(Object.fromEntries(new FormData(f)),f)});
+const sel=(id,arr,cur)=>`<select id="${id}">${arr.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const age=d=>{if(!d)return '';const a=(Date.now()-new Date(d))/31557600000;return a<2?Math.round(a*12)+' mois':Math.floor(a)+' ans'};
+const ST_DEM={enregistree:'Enregistrée',prelevee:'Prélevée',recue:'Reçue',en_cours:'En cours',validee:'Validée',rendue:'Rendue',annulee:'Annulée'};
+const ST_RES={saisi:'Saisi',valide_tech:'Validé (technique)',valide_bio:'Validé (biologiste)'};
+const isBio=()=>ME&&(ME.role==='admin'||ME.fonction==='biologiste');
+let CAT=[],PRESC=[];
+async function loadRefsLims(){
+  const [c,p]=await Promise.all([ok(sb.from('catalogue_analyses').select('*').order('section').order('nom')),ok(sb.from('prescripteurs').select('*').eq('actif',true).order('nom'))]);
+  CAT=c.data;PRESC=p.data}
+const tabLoad=t=>{const f=LOAD[t];if(f)safe(f)()};
+
+/* ---------- Accueil ---------- */
+LOAD.home=async()=>{
+  const cnt=q=>q.then(r=>{if(r.error)throw r.error;return r.count||0});
+  const head=t=>sb.from(t).select('id',{count:'exact',head:true});
+  const in30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  const [dj,cours,vt,vb,imp,nc,reac,lots]=await Promise.all([
+    cnt(head('demandes').eq('date_demande',today)),
+    cnt(head('demandes').in('statut',['enregistree','prelevee','recue','en_cours'])),
+    cnt(head('resultats').eq('statut','saisi')),
+    cnt(head('resultats').eq('statut','valide_tech')),
+    cnt(head('factures').in('statut',['impayee','partielle'])),
+    cnt(head('non_conformites').eq('statut','ouverte')),
+    ok(sb.from('reactifs').select('id,nom,seuil_alerte,lots_reactifs(quantite_restante)').eq('actif',true)),
+    ok(sb.from('lots_reactifs').select('id,date_peremption,quantite_restante').lte('date_peremption',in30).gt('quantite_restante',0))]);
+  const bas=reac.data.filter(r=>r.seuil_alerte>0&&r.lots_reactifs.reduce((s,l)=>s+Number(l.quantite_restante),0)<=r.seuil_alerte).length;
+  const k=(n,l,cls,t)=>`<div class="kpi ${cls||''}"${t?` data-act="goto" data-t="${t}" style="cursor:pointer"`:''}><b>${n}</b><span>${l}</span></div>`;
+  $('homeOut').innerHTML=`<h2 style="margin-top:0">Aujourd'hui</h2><div class="kpis">${k(dj,'demandes du jour','','dem')}${k(cours,'demandes en cours','','pai')}${k(vt,'résultats à valider (technique)','','pai')}${k(vb,'résultats à valider (biologiste)',vb?'bad':'','pai')}${k(imp,'factures à encaisser','','cai')}${k(bas,'réactifs sous le seuil',bas?'bad':'','sto')}${k(lots.data.length,'lots périmés ou à moins de 30 jours',lots.data.length?'bad':'','sto')}${k(nc,'non-conformités ouvertes',nc?'bad':'','qua')}</div>
+  <div class="row"><button class="p" data-act="goto" data-t="pat">Nouveau patient</button><button class="s" data-act="goto" data-t="dem">Voir les demandes</button></div>`};
+ACT.goto=d=>tab(d.t);
+
+/* ---------- Patients ---------- */
+let PQT;
+LOAD.pat=async()=>{if(!$('patQ').dataset.on){$('patQ').dataset.on=1;$('patQ').oninput=()=>{clearTimeout(PQT);PQT=setTimeout(safe(searchPat),300)}}await searchPat()};
+async function findPatients(t,lim=50){let q=sb.from('patients').select('*').order('cree_le',{ascending:false}).limit(lim);
+  t=(t||'').trim().replace(/[%,()*]/g,' ').trim();if(t)q=q.or(`nom.ilike.%${t}%,prenom.ilike.%${t}%,numero.ilike.%${t}%,telephone.ilike.%${t}%`);return (await ok(q)).data}
+async function searchPat(){const rows=await findPatients($('patQ').value);
+  $('patOut').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>N°</th><th>Nom</th><th>Sexe</th><th>Âge</th><th>Téléphone</th><th></th></tr></thead><tbody>${rows.map(p=>`<tr><td class="m">${esc(p.numero)}</td><td>${esc(p.nom)} ${esc(p.prenom||'')}</td><td>${esc(p.sexe||'')}</td><td>${esc(age(p.date_naissance))}</td><td class="m">${esc(p.telephone||'')}</td><td><button class="s" data-act="dem-new" data-id="${p.id}">Nouvelle demande</button> <button class="s" data-act="pat-hist" data-id="${p.id}">Historique</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Aucun patient trouvé.</p>'}
+ACT['pat-form']=()=>{$('patForm').innerHTML=`<form data-form="pat-new" class="box"><h2 style="margin-top:0">Nouveau patient</h2><div class="grid">
+  <label>Nom<input name="nom" required maxlength="80"></label><label>Prénom<input name="prenom" maxlength="80"></label>
+  <label>Sexe<select name="sexe"><option value="">Non précisé</option><option value="F">Féminin</option><option value="M">Masculin</option></select></label>
+  <label>Date de naissance<input type="date" name="date_naissance" max="${today}"></label>
+  <label>Téléphone<input name="telephone" maxlength="30"></label><label>Adresse<input name="adresse" maxlength="150"></label></div>
+  <div class="row"><button class="p" type="submit">Enregistrer</button><button class="s" type="button" data-act="pat-form-close">Annuler</button></div></form>`;
+  document.querySelector('#patForm input[name=nom]').focus()};
+ACT['pat-form-close']=()=>{$('patForm').innerHTML=''};
+FORM['pat-new']=async v=>{const {data}=await ok(sb.from('patients').insert({nom:v.nom.trim(),prenom:nz(v.prenom.trim()),sexe:nz(v.sexe),date_naissance:nz(v.date_naissance),telephone:nz(v.telephone.trim()),adresse:nz(v.adresse.trim())}).select().single());
+  toast('Patient enregistré : '+data.numero);$('patForm').innerHTML='';await searchPat()};
+ACT['pat-hist']=async d=>{const {data}=await ok(sb.from('demandes').select('id,numero,date_demande,statut').eq('patient_id',d.id).order('id',{ascending:false}));
+  $('patForm').innerHTML=`<div class="box"><b>Historique</b>${data.length?`<table><tbody>${data.map(x=>`<tr><td class="m">${esc(x.numero)}</td><td>${dtf(x.date_demande)}</td><td>${esc(ST_DEM[x.statut])}</td><td><button class="s" data-act="dem-open" data-id="${x.id}">Ouvrir</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Aucune demande.</p>'}<div class="row"><button class="s" data-act="pat-form-close">Fermer</button></div></div>`};
+
+/* ---------- Demandes ---------- */
+let DEM_PAT=null;
+LOAD.dem=async()=>{await loadRefsLims();$('demF').onchange=safe(listDem);await listDem()};
+async function listDem(){const {data}=await ok(sb.from('demandes').select('id,numero,date_demande,statut,urgence,patients(nom,prenom,numero),factures(montant_total,remise,statut)').order('id',{ascending:false}).limit(150));
+  const f=$('demF').value;const rows=data.filter(d=>!f||d.statut===f);
+  $('demOut').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Statut</th><th>Facture</th><th></th></tr></thead><tbody>${rows.map(d=>`<tr><td class="m">${esc(d.numero)}${d.urgence?' <span class="tag c">urgent</span>':''}</td><td>${dtf(d.date_demande)}</td><td>${esc(d.patients?.nom||'')} ${esc(d.patients?.prenom||'')}</td><td>${esc(ST_DEM[d.statut])}</td><td>${asArr(d.factures)[0]?esc(asArr(d.factures)[0].statut):''}</td><td><button class="s" data-act="dem-open" data-id="${d.id}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Aucune demande.</p>'}
+ACT['dem-new']=async d=>{tab('dem');await loadRefsLims();DEM_PAT=null;
+  if(!CAT.length){$('demForm').innerHTML='<div class="msg">Le catalogue d\'analyses est vide. Ouvrez l\'onglet Catalogue pour l\'initialiser.</div>';return}
+  const groups={};CAT.filter(a=>a.actif).forEach(a=>(groups[a.section]=groups[a.section]||[]).push(a));
+  $('demForm').innerHTML=`<div class="box"><h2 style="margin-top:0">Nouvelle demande</h2>
+  <p>Patient : <b id="demPatName">non choisi</b></p><label>Chercher un patient<input id="demPatQ" placeholder="Nom, prénom, n°, téléphone"></label><div id="demPatRes"></div>
+  <div class="grid" style="margin-top:12px"><label>Prescripteur<select id="demPresc"><option value="">Aucun</option>${PRESC.map(p=>`<option value="${p.id}">${esc(p.nom)}${p.service?' ('+esc(p.service)+')':''}</option>`).join('')}</select></label>
+  <label style="justify-content:end"><span><input type="checkbox" id="demUrg"> Urgence</span></label></div>
+  <h2>Analyses demandées</h2>${Object.keys(groups).map(s=>`<details open><summary><b>${esc(s)}</b></summary><div class="chkgrid">${groups[s].map(a=>`<label class="chk"><input type="checkbox" data-an="${a.id}" data-prix="${a.prix}"> ${esc(a.nom)} <span class="hint">${a.prix?money(a.prix):'prix non défini'}</span></label>`).join('')}</div></details>`).join('')}
+  <p>Total : <b id="demTot">0 GNF</b></p><div class="row"><button class="p" data-act="dem-save">Enregistrer la demande</button><button class="s" data-act="dem-cancel">Annuler</button></div></div>`;
+  $('demForm').onchange=()=>{let t=0;$('demForm').querySelectorAll('[data-an]:checked').forEach(c=>t+=Number(c.dataset.prix));$('demTot').textContent=money(t)};
+  let tt;$('demPatQ').oninput=()=>{clearTimeout(tt);tt=setTimeout(safe(async()=>{const r=await findPatients($('demPatQ').value,8);$('demPatRes').innerHTML=r.map(p=>`<button class="s" data-act="dem-pat" data-id="${p.id}" data-n="${esc(p.nom+' '+(p.prenom||'')+' ('+p.numero+')')}">${esc(p.nom)} ${esc(p.prenom||'')} · ${esc(p.numero)}</button> `).join('')||'<span class="hint">Aucun résultat.</span>'}),300)};
+  if(d.id){const {data}=await ok(sb.from('patients').select('id,nom,prenom,numero').eq('id',d.id).single());DEM_PAT=data.id;$('demPatName').textContent=`${data.nom} ${data.prenom||''} (${data.numero})`}
+  $('demForm').scrollIntoView({behavior:'smooth',block:'start'})};
+ACT['dem-pat']=(d)=>{DEM_PAT=+d.id;$('demPatName').textContent=d.n;$('demPatRes').innerHTML=''};
+ACT['dem-cancel']=()=>{$('demForm').innerHTML=''};
+ACT['dem-save']=async(d,b)=>{if(!DEM_PAT)throw new Error('Choisissez un patient.');
+  const an=[...$('demForm').querySelectorAll('[data-an]:checked')].map(c=>+c.dataset.an);if(!an.length)throw new Error('Cochez au moins une analyse.');
+  b.disabled=true;try{const {data}=await ok(sb.rpc('creer_demande',{p_patient:DEM_PAT,p_prescripteur:$('demPresc').value?+$('demPresc').value:null,p_urgence:$('demUrg').checked,p_analyses:an}));
+    toast('Demande enregistrée');$('demForm').innerHTML='';await listDem();await openDemande(data)}finally{b.disabled=false}};
+
+/* ---------- Dossier d'une demande ---------- */
+let DD=null,CUL={},GERMES_BY_ID={};
+ACT['dem-open']=async d=>{tab('dem');await openDemande(+d.id)};
+async function openDemande(id){
+  const {data}=await ok(sb.from('demandes').select('*,patients(*),prescripteurs(nom,service),echantillons(*),demande_analyses(id,analyse_id,prix_applique,catalogue_analyses(*),resultats(*)),cultures(*,cultures_ast(*)),factures(*,paiements(*))').eq('id',id).single());
+  data.factures=asArr(data.factures)[0]||null;DD=data;CUL={};
+  DD.demande_analyses.forEach(da=>{const c=DD.cultures.find(x=>x.demande_analyse_id===da.id);CUL[da.id]={id:c?.id||null,culture:c?.culture||'positive',germe:c?.germe_id||'',statut:c?.statut||null,isolat:c?.isolat_id||null,rows:asArr(c?.cultures_ast).map(r=>({atb:r.antibiotique_id,res:r.resultat}))}});
+  renderDemande();$('demDetail').scrollIntoView({behavior:'smooth',block:'start'})}
+function interp(v,min,max){if(v==null||isNaN(v))return null;if(min!=null&&v<min)return 'bas';if(max!=null&&v>max)return 'haut';return (min!=null||max!=null)?'normal':null}
+function renderDemande(){
+  const d=DD,p=d.patients,f=d.factures;
+  const ech=d.echantillons.map(e=>`<tr><td class="m">${esc(e.code)}</td><td>${esc(e.type_echantillon)}</td><td>${e.date_prelevement?dtt(e.date_prelevement):`<button class="s" data-act="sp-prel" data-id="${e.id}">Marquer prélevé</button>`}</td><td>${e.date_reception?dtt(e.date_reception):`<button class="s" data-act="sp-rec" data-id="${e.id}">Réceptionner</button>`}</td><td>${e.conforme===false?`<span class="tag c">non conforme</span> ${esc(e.motif_non_conformite||'')}`:e.conforme?'conforme':`<button class="s" data-act="sp-nc" data-id="${e.id}">Non conforme</button>`}</td></tr>`).join('');
+  const blocks=d.demande_analyses.map(da=>{const a=da.catalogue_analyses;return a.type_resultat==='bacterio'?bactBlock(da,a):resBlock(da,a)}).join('');
+  const paid=f?asArr(f.paiements).reduce((s,x)=>s+Number(x.montant),0):0,net=f?Number(f.montant_total)-Number(f.remise):0,reste=Math.max(0,net-paid);
+  const fac=f?`<h2>Facture ${esc(f.numero)}</h2><p>Total ${money(f.montant_total)} · remise ${money(f.remise)} · à payer <b>${money(net)}</b> · payé ${money(paid)} · reste <b>${money(reste)}</b> · statut ${esc(f.statut)}</p>
+   ${asArr(f.paiements).length?`<table><tbody>${asArr(f.paiements).map(x=>`<tr><td>${dtt(x.date_paiement)}</td><td>${esc(x.mode)}</td><td class="m">${money(x.montant)}</td></tr>`).join('')}</tbody></table>`:''}
+   <div class="row"><label>Montant<input id="payM" type="number" min="1" step="1" value="${reste||''}" style="width:130px"></label><label>Mode<select id="payMode"><option value="especes">Espèces</option><option value="mobile">Mobile money</option><option value="carte">Carte</option><option value="assurance">Assurance</option></select></label><button class="p" data-act="pay-add">Encaisser</button>
+   <label>Remise<input id="payRem" type="number" min="0" step="1" value="${f.remise}" style="width:110px"></label><button class="s" data-act="pay-rem">Appliquer la remise</button></div>`:'';
+  $('demDetail').innerHTML=`<div class="box"><div class="row" style="margin-top:0;justify-content:space-between"><div><h2 style="margin:0">Demande ${esc(d.numero)} ${d.urgence?'<span class="tag c">urgent</span>':''}</h2>
+   <span class="muted">${esc(p.nom)} ${esc(p.prenom||'')} · ${esc(p.numero)} · ${esc(p.sexe||'')} ${esc(age(p.date_naissance))} · ${esc(p.telephone||'')}<br>Prescripteur : ${esc(d.prescripteurs?.nom||'aucun')} · ${dtf(d.date_demande)} · <b>${esc(ST_DEM[d.statut])}</b></span></div>
+   <div class="row" style="margin:0"><button class="p" data-act="cr-print">Compte rendu</button><button class="s" data-act="dem-rendue">Marquer rendue</button><button class="s" data-act="dem-annule">Annuler la demande</button><button class="s" data-act="dem-close">Fermer</button></div></div>
+   <h2>Prélèvements et réception</h2><div class="scroll"><table><thead><tr><th>Code à étiqueter</th><th>Type</th><th>Prélevé</th><th>Reçu</th><th>Conformité</th></tr></thead><tbody>${ech}</tbody></table></div>
+   <h2>Analyses</h2>${blocks}${fac}</div>`}
+ACT['dem-close']=()=>{DD=null;$('demDetail').innerHTML=''};
+async function refreshStatut(){const d=DD;let st=d.statut;if(['rendue','annulee'].includes(st))return;
+  const e=d.echantillons;const all=d.demande_analyses.length&&d.demande_analyses.every(da=>{const a=da.catalogue_analyses;return a.type_resultat==='bacterio'?CUL[da.id].statut==='valide_bio':da.resultats&&asArr(da.resultats)[0]?.statut==='valide_bio'});
+  if(all)st='validee';else if(d.demande_analyses.some(da=>asArr(da.resultats)[0]||CUL[da.id].id))st='en_cours';else if(e.length&&e.every(x=>x.date_reception))st='recue';else if(e.some(x=>x.date_prelevement))st='prelevee';else st='enregistree';
+  if(st!==d.statut)await ok(sb.from('demandes').update({statut:st}).eq('id',d.id))}
+async function reload(){const id=DD.id;await openDemande(id);await refreshStatut();await openDemande(id);listDem()}
+const upEch=(id,patch)=>ok(sb.from('echantillons').update(patch).eq('id',id)).then(reload);
+ACT['sp-prel']=d=>upEch(d.id,{date_prelevement:new Date().toISOString(),preleve_par:(ME.email||'').slice(0,80)});
+ACT['sp-rec']=d=>upEch(d.id,{date_reception:new Date().toISOString(),conforme:true,...(DD.echantillons.find(e=>e.id==d.id).date_prelevement?{}:{date_prelevement:new Date().toISOString()})});
+ACT['sp-nc']=d=>{const m=prompt('Motif de non-conformité (volume insuffisant, hémolyse, mauvais flacon…) :');if(!m)return;return upEch(d.id,{conforme:false,date_reception:new Date().toISOString(),motif_non_conformite:m.slice(0,200)})};
+ACT['dem-rendue']=async()=>{await ok(sb.from('demandes').update({statut:'rendue'}).eq('id',DD.id));toast('Demande marquée comme rendue');await openDemande(DD.id);listDem()};
+ACT['dem-annule']=async()=>{if(!confirm('Annuler cette demande ?'))return;await ok(sb.from('demandes').update({statut:'annulee'}).eq('id',DD.id));await ok(sb.from('factures').update({statut:'annulee'}).eq('demande_id',DD.id));await openDemande(DD.id);listDem()};
+
+function resBlock(da,a){const r=asArr(da.resultats)[0];const st=r?.statut;const lock=st==='valide_bio';
+  const ref=a.valeur_min!=null||a.valeur_max!=null?`${a.valeur_min??''} – ${a.valeur_max??''}`:'';
+  const val=a.type_resultat==='texte'?`<input id="rv-${da.id}" value="${esc(r?.valeur_texte||'')}" ${lock?'disabled':''} style="width:220px">`:`<input id="rv-${da.id}" inputmode="decimal" value="${esc(r?.valeur_num??'')}" ${lock?'disabled':''} style="width:110px">`;
+  return `<div class="ana"><b>${esc(a.nom)}</b> <span class="hint">${esc(a.section)}</span><div class="row" style="margin-top:6px">${val}<span class="muted">${esc(a.unite||'')}</span><span class="hint">${ref?'Valeurs de référence : '+esc(ref):''}</span>
+   ${r?.interpretation&&r.interpretation!=='normal'?`<span class="tag c">${esc(r.interpretation)}</span>`:''}<span class="tag">${r?esc(ST_RES[st]):'à saisir'}</span>
+   ${lock?'':`<button class="s" data-act="res-save" data-da="${da.id}">Enregistrer</button>`}
+   ${r&&st==='saisi'?`<button class="s" data-act="res-vt" data-da="${da.id}">Valider (technique)</button>`:''}
+   ${r&&st!=='valide_bio'?`<button class="p" data-act="res-vb" data-da="${da.id}" ${isBio()?'':'disabled title="Réservé au biologiste"'}>Valider (biologiste)</button>`:''}</div></div>`}
+ACT['res-save']=async d=>{const da=DD.demande_analyses.find(x=>x.id==d.da),a=da.catalogue_analyses,raw=$('rv-'+d.da).value.trim();if(!raw)throw new Error('Saisissez une valeur.');
+  let vn=null,vt=null;if(a.type_resultat==='texte')vt=raw;else{vn=parseFloat(raw.replace(',','.'));if(isNaN(vn))throw new Error('Valeur numérique attendue.')}
+  await ok(sb.from('resultats').upsert({demande_analyse_id:da.id,valeur_num:vn,valeur_texte:vt,unite:a.unite,interpretation:interp(vn,a.valeur_min,a.valeur_max),statut:'saisi'},{onConflict:'demande_analyse_id'}));toast('Résultat enregistré');await reload()};
+const setRes=(da,statut)=>ok(sb.from('resultats').update({statut}).eq('demande_analyse_id',da)).then(reload);
+ACT['res-vt']=d=>setRes(d.da,'valide_tech');
+ACT['res-vb']=d=>{if(!confirm('Valider biologiquement ce résultat ? Il ne sera plus modifiable.'))return;return setRes(d.da,'valide_bio')};
+
+function bactBlock(da,a){const c=CUL[da.id],lock=c.statut==='valide_bio';
+  const atbName=id=>(REF.atb.find(x=>x.id===id)||{}).nom||'?';
+  return `<div class="ana"><b>${esc(a.nom)}</b> <span class="hint">Bactériologie</span> <span class="tag">${c.id?esc(ST_RES[c.statut]):'à saisir'}</span>${c.isolat?' <span class="tag">transmis à la surveillance RAM</span>':''}
+   <div class="row"><label>Culture<select id="cc-${da.id}" ${lock?'disabled':''}><option value="positive"${c.culture==='positive'?' selected':''}>Positive</option><option value="negative"${c.culture==='negative'?' selected':''}>Négative</option></select></label>
+   <label>Germe<select id="cg-${da.id}" ${lock?'disabled':''}><option value="">—</option>${REF.germes.map(g=>`<option value="${g.id}"${g.id==c.germe?' selected':''}>${esc(g.nom)}</option>`).join('')}</select></label></div>
+   ${c.rows.length?`<div class="chips">${c.rows.map((r,i)=>`<span class="chip">${esc(atbName(r.atb))} <b>${r.res}</b>${lock?'':`<button data-act="ast-del" data-da="${da.id}" data-i="${i}" aria-label="Retirer">×</button>`}</span>`).join('')}</div>`:''}
+   ${lock?'':`<div class="row"><label>Antibiotique<select id="ca-${da.id}">${REF.atb.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label><label>Résultat<select id="cs-${da.id}"><option>S</option><option>I</option><option>R</option></select></label><button class="s" data-act="ast-add" data-da="${da.id}">Ajouter</button>
+   <button class="s" data-act="cul-save" data-da="${da.id}">Enregistrer la culture</button>
+   ${c.id&&c.statut==='saisi'?`<button class="s" data-act="cul-vt" data-da="${da.id}">Valider (technique)</button>`:''}
+   ${c.id?`<button class="p" data-act="cul-vb" data-da="${da.id}" ${isBio()?'':'disabled title="Réservé au biologiste"'}>Valider (biologiste)</button>`:''}</div>`}</div>`}
+const keepCul=da=>{const c=CUL[da];c.culture=$('cc-'+da).value;c.germe=$('cg-'+da).value};
+ACT['ast-add']=d=>{keepCul(d.da);const c=CUL[d.da],atb=+$('ca-'+d.da).value,res=$('cs-'+d.da).value;const i=c.rows.findIndex(r=>r.atb===atb);if(i>=0)c.rows[i].res=res;else c.rows.push({atb,res});renderDemande()};
+ACT['ast-del']=d=>{keepCul(d.da);CUL[d.da].rows.splice(+d.i,1);renderDemande()};
+async function saveCul(da){keepCul(da);const c=CUL[da],dd=DD;
+  if(c.culture==='positive'&&!c.germe)throw new Error('Choisissez le germe isolé.');
+  if(c.culture==='positive'&&!c.rows.length)throw new Error('Ajoutez au moins un antibiotique.');
+  const body={culture:c.culture,germe_id:c.culture==='positive'?+c.germe:null,statut:'saisi'};
+  if(c.id)await ok(sb.from('cultures').update(body).eq('id',c.id));
+  else{const {data}=await ok(sb.from('cultures').insert({...body,demande_id:dd.id,demande_analyse_id:+da}).select('id').single());c.id=data.id}
+  await ok(sb.from('cultures_ast').delete().eq('culture_id',c.id));
+  if(c.culture==='positive'&&c.rows.length)await ok(sb.from('cultures_ast').insert(c.rows.map(r=>({culture_id:c.id,antibiotique_id:r.atb,resultat:r.res}))));
+  return c}
+ACT['cul-save']=async d=>{await saveCul(d.da);toast('Culture enregistrée');await reload()};
+ACT['cul-vt']=async d=>{const c=await saveCul(d.da);await ok(sb.from('cultures').update({statut:'valide_tech'}).eq('id',c.id));await reload()};
+ACT['cul-vb']=async d=>{if(!confirm('Valider biologiquement cette culture ? Elle sera transmise, sans identité du patient, à la surveillance RAM et ne sera plus modifiable.'))return;
+  const c=await saveCul(d.da);await ok(sb.from('cultures').update({statut:'valide_bio'}).eq('id',c.id));
+  await ok(sb.rpc('transmettre_ram',{p_culture:c.id}));toast('Culture validée et transmise à la surveillance RAM');TR=null;await reload()};
+
+ACT['pay-add']=async()=>{const m=parseFloat($('payM').value);if(!(m>0))throw new Error('Montant invalide.');const f=DD.factures;
+  await ok(sb.from('paiements').insert({facture_id:f.id,montant:m,mode:$('payMode').value}));
+  const paid=asArr(f.paiements).reduce((s,x)=>s+Number(x.montant),0)+m,net=Number(f.montant_total)-Number(f.remise);
+  await ok(sb.from('factures').update({statut:paid>=net?'payee':'partielle'}).eq('id',f.id));toast('Paiement enregistré');await reload()};
+ACT['pay-rem']=async()=>{const r=parseFloat($('payRem').value)||0,f=DD.factures;if(r<0||r>Number(f.montant_total))throw new Error('Remise invalide.');
+  const paid=asArr(f.paiements).reduce((s,x)=>s+Number(x.montant),0),net=Number(f.montant_total)-r;
+  await ok(sb.from('factures').update({remise:r,statut:paid>=net&&paid>0?'payee':paid>0?'partielle':'impayee'}).eq('id',f.id));await reload()};
+
+/* Compte rendu imprimable */
+ACT['cr-print']=()=>{const d=DD,p=d.patients,lab=(REF.labs.find(x=>x.id===d.laboratoire_id)||{}).nom||'';
+  const atbName=id=>(REF.atb.find(x=>x.id===id)||{}).nom||'?';let partiel=false;
+  const body=d.demande_analyses.map(da=>{const a=da.catalogue_analyses;
+    if(a.type_resultat==='bacterio'){const c=CUL[da.id];if(c.statut!=='valide_bio'){partiel=true;return `<tr><td colspan="3"><b>${esc(a.nom)}</b> : en cours</td></tr>`}
+      const g=(REF.germes.find(x=>x.id==c.germe)||{}).nom;
+      return `<tr><td colspan="3"><b>${esc(a.nom)}</b> : ${c.culture==='negative'?'culture négative':'culture positive à <i>'+esc(g)+'</i>'}${c.rows.length?`<table class="in"><tr><th>Antibiotique</th><th>Résultat</th></tr>${c.rows.map(r=>`<tr><td>${esc(atbName(r.atb))}</td><td>${r.res}</td></tr>`).join('')}</table>`:''}</td></tr>`}
+    const r=asArr(da.resultats)[0];if(!r||r.statut!=='valide_bio'){partiel=true;return `<tr><td>${esc(a.nom)}</td><td colspan="2">en cours</td></tr>`}
+    const ref=a.valeur_min!=null||a.valeur_max!=null?`${a.valeur_min??''} – ${a.valeur_max??''}`:'';
+    return `<tr><td>${esc(a.nom)}</td><td><b>${esc(r.valeur_num??r.valeur_texte??'')}</b> ${esc(r.unite||'')} ${r.interpretation&&r.interpretation!=='normal'?'('+esc(r.interpretation)+')':''}</td><td>${esc(ref)}</td></tr>`}).join('');
+  const w=window.open('','_blank');if(!w)throw new Error('Autorisez les fenêtres pop-up pour imprimer.');
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Compte rendu ${esc(d.numero)}</title><style>body{font:13px system-ui,sans-serif;margin:32px;color:#111}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:14px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}.in{margin:6px 0;width:60%}.f{margin-top:30px;color:#555;font-size:12px}</style>
+  <h1>${esc(lab)}</h1><p>Compte rendu d'analyses · Demande ${esc(d.numero)} du ${dtf(d.date_demande)}</p>
+  <p><b>${esc(p.nom)} ${esc(p.prenom||'')}</b> · ${esc(p.sexe||'')} · ${esc(age(p.date_naissance))} · N° ${esc(p.numero)}<br>Prescripteur : ${esc(d.prescripteurs?.nom||'—')}</p>
+  ${partiel?'<p><b>Résultats partiels : certaines analyses sont encore en cours.</b></p>':''}
+  <table><tr><th>Analyse</th><th>Résultat</th><th>Valeurs de référence</th></tr>${body}</table>
+  <p class="f">Seuls les résultats validés par le biologiste sont affichés. Document édité le ${dtt(new Date())}.</p><script>setTimeout(()=>print(),300)<\/script>`);w.document.close()};
+
+/* ---------- Paillasse ---------- */
+LOAD.pai=async()=>{await loadRefsLims();$('paiF').onchange=safe(loadPai);await loadPai()};
+async function loadPai(){const {data}=await ok(sb.from('demande_analyses').select('id,demande_id,catalogue_analyses(nom,section,type_resultat),resultats(statut),demandes(numero,statut,urgence,date_demande,patients(nom,prenom))').order('id',{ascending:false}).limit(500));
+  const cu=await ok(sb.from('cultures').select('demande_analyse_id,statut').in('demande_id',[...new Set(data.map(x=>x.demande_id))].slice(0,200)));
+  const cm=new Map(cu.data.map(c=>[c.demande_analyse_id,c.statut]));
+  const rows=data.filter(x=>x.demandes&&!['rendue','annulee'].includes(x.demandes.statut)).map(x=>{const bact=x.catalogue_analyses.type_resultat==='bacterio';const s=bact?cm.get(x.id):asArr(x.resultats)[0]?.statut;return{...x,s:s||'a_saisir'}}).filter(x=>x.s!=='valide_bio');
+  const f=$('paiF').value,list=rows.filter(x=>!f||x.s===f).sort((a,b)=>(b.demandes.urgence-a.demandes.urgence)||(a.id-b.id));
+  const L={a_saisir:'À saisir',saisi:'À valider (technique)',valide_tech:'À valider (biologiste)'};
+  $('paiOut').innerHTML=list.length?`<p class="hint">${list.length} analyse(s). Les urgences sont en tête.</p><div class="scroll"><table><thead><tr><th>Demande</th><th>Patient</th><th>Analyse</th><th>Section</th><th>État</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td class="m">${esc(x.demandes.numero)}${x.demandes.urgence?' <span class="tag c">urgent</span>':''}</td><td>${esc(x.demandes.patients?.nom||'')} ${esc(x.demandes.patients?.prenom||'')}</td><td>${esc(x.catalogue_analyses.nom)}</td><td>${esc(x.catalogue_analyses.section)}</td><td>${L[x.s]}</td><td><button class="s" data-act="dem-open" data-id="${x.demande_id}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Rien à traiter.</p>'}
+
+/* ---------- Caisse ---------- */
+LOAD.cai=async()=>{$('caiF').onchange=safe(loadCai);await loadCai()};
+async function loadCai(){const d0=new Date();d0.setHours(0,0,0,0);
+  const [fa,pj]=await Promise.all([ok(sb.from('factures').select('id,numero,demande_id,montant_total,remise,statut,cree_le,demandes(numero,patients(nom,prenom)),paiements(montant)').order('id',{ascending:false}).limit(200)),ok(sb.from('paiements').select('montant,mode').gte('date_paiement',d0.toISOString()))]);
+  const by={};pj.data.forEach(p=>by[p.mode]=(by[p.mode]||0)+Number(p.montant));const tot=Object.values(by).reduce((a,b)=>a+b,0);
+  const f=$('caiF').value;const rows=fa.data.filter(x=>x.statut!=='annulee').map(x=>{const paid=asArr(x.paiements).reduce((s,p)=>s+Number(p.montant),0),net=Number(x.montant_total)-Number(x.remise);return{...x,paid,net,reste:Math.max(0,net-paid)}}).filter(x=>f==='tout'||x.reste>0);
+  $('caiOut').innerHTML=`<h2 style="margin-top:0">Caisse du jour</h2><div class="kpis"><div class="kpi"><b>${money(tot)}</b><span>encaissé aujourd'hui</span></div>${Object.entries(by).map(([m,v])=>`<div class="kpi"><b>${money(v)}</b><span>${esc(m)}</span></div>`).join('')}<div class="kpi ${rows.reduce((s,x)=>s+x.reste,0)?'bad':''}"><b>${money(rows.reduce((s,x)=>s+x.reste,0))}</b><span>restant à encaisser (liste ci-dessous)</span></div></div>
+  <div class="scroll"><table><thead><tr><th>Facture</th><th>Date</th><th>Patient</th><th>À payer</th><th>Payé</th><th>Reste</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td class="m">${esc(x.numero)}</td><td>${dtf(x.cree_le)}</td><td>${esc(x.demandes?.patients?.nom||'')} ${esc(x.demandes?.patients?.prenom||'')}</td><td class="m">${money(x.net)}</td><td class="m">${money(x.paid)}</td><td class="m">${money(x.reste)}</td><td><button class="s" data-act="dem-open" data-id="${x.demande_id}">${x.reste?'Encaisser':'Ouvrir'}</button></td></tr>`).join('')||'<tr><td colspan="7" class="hint">Aucune facture.</td></tr>'}</tbody></table></div>`}
+
+/* ---------- Catalogue et prescripteurs ---------- */
+LOAD.cat=async()=>{await loadRefsLims();renderCat()};
+function renderCat(){
+  if(!CAT.length){$('catOut').innerHTML=`<p>Le catalogue de ce laboratoire est vide.</p><button class="p" data-act="cat-init">Charger le catalogue de départ</button><p class="hint">Le catalogue de départ contient les noms d'analyses courantes, sans prix ni valeurs de référence : le biologiste doit les définir.</p>`;return}
+  $('catOut').innerHTML=`<p class="hint">Renseignez les prix et les valeurs de référence propres à votre laboratoire (adulte, selon vos réactifs). Elles servent à signaler les résultats hors normes.</p>
+  <div class="scroll"><table><thead><tr><th>Code</th><th>Analyse</th><th>Section</th><th>Unité</th><th>Min</th><th>Max</th><th>Prix (GNF)</th><th>Délai (h)</th><th>Actif</th><th></th></tr></thead><tbody>${CAT.map(a=>`<tr><td class="m">${esc(a.code)}</td><td>${esc(a.nom)}</td><td>${esc(a.section)}</td><td>${esc(a.unite||'')}</td>
+  <td><input id="cm-${a.id}" value="${a.valeur_min??''}" style="width:70px" ${a.type_resultat==='numerique'?'':'disabled'}></td><td><input id="cx-${a.id}" value="${a.valeur_max??''}" style="width:70px" ${a.type_resultat==='numerique'?'':'disabled'}></td>
+  <td><input id="cp-${a.id}" type="number" min="0" value="${a.prix}" style="width:100px"></td><td><input id="cd-${a.id}" type="number" min="0" value="${a.delai_heures??''}" style="width:60px"></td><td><input id="ca-${a.id}" type="checkbox" ${a.actif?'checked':''}></td><td><button class="s" data-act="cat-save" data-id="${a.id}">Enregistrer</button></td></tr>`).join('')}</tbody></table></div>
+  <details class="box"><summary><b>Ajouter une analyse</b></summary><form data-form="cat-new"><div class="grid"><label>Code<input name="code" required maxlength="20"></label><label>Nom<input name="nom" required maxlength="100"></label><label>Section<input name="section" required maxlength="40" list="secs"></label><label>Échantillon<input name="type_echantillon" maxlength="40" placeholder="Sang, Urine…"></label><label>Type de résultat<select name="type_resultat"><option value="numerique">Numérique</option><option value="texte">Texte</option><option value="bacterio">Bactériologie</option></select></label><label>Unité<input name="unite" maxlength="20"></label><label>Prix (GNF)<input name="prix" type="number" min="0" value="0"></label></div><datalist id="secs">${[...new Set(CAT.map(a=>a.section))].map(s=>`<option>${esc(s)}</option>`).join('')}</datalist><div class="row"><button class="p" type="submit">Ajouter</button></div></form></details>
+  <details class="box"><summary><b>Prescripteurs (${PRESC.length})</b></summary>${PRESC.map(p=>`<span class="chip">${esc(p.nom)}${p.service?' · '+esc(p.service):''}</span>`).join(' ')}<form data-form="presc-new"><div class="row"><label>Nom<input name="nom" required maxlength="80"></label><label>Service<input name="service" maxlength="80"></label><button class="p" type="submit">Ajouter</button></div></form></details>`}
+ACT['cat-init']=async()=>{await ok(sb.rpc('initialiser_catalogue'));toast('Catalogue chargé');await loadRefsLims();renderCat()};
+ACT['cat-save']=async d=>{const n=x=>{const v=$(x+'-'+d.id).value.trim();return v===''?null:parseFloat(v.replace(',','.'))};
+  const body={valeur_min:n('cm'),valeur_max:n('cx'),prix:n('cp')??0,delai_heures:n('cd'),actif:$('ca-'+d.id).checked};
+  if(body.valeur_min!=null&&body.valeur_max!=null&&body.valeur_min>body.valeur_max)throw new Error('Le minimum dépasse le maximum.');
+  await ok(sb.from('catalogue_analyses').update(body).eq('id',d.id));toast('Analyse mise à jour');await loadRefsLims()};
+FORM['cat-new']=async v=>{await ok(sb.from('catalogue_analyses').insert({code:v.code.trim().toUpperCase(),nom:v.nom.trim(),section:v.section.trim(),type_echantillon:nz(v.type_echantillon.trim()),type_resultat:v.type_resultat,unite:nz(v.unite.trim()),prix:+v.prix||0}));toast('Analyse ajoutée');await loadRefsLims();renderCat()};
+FORM['presc-new']=async v=>{await ok(sb.from('prescripteurs').insert({nom:v.nom.trim(),service:nz(v.service.trim())}));toast('Prescripteur ajouté');await loadRefsLims();renderCat()};
+
+/* ---------- Stock ---------- */
+LOAD.sto=async()=>{const [r,m]=await Promise.all([ok(sb.from('reactifs').select('*,lots_reactifs(*)').eq('actif',true).order('nom')),ok(sb.from('mouvements_stock').select('*,lots_reactifs(numero_lot,reactifs(nom))').order('id',{ascending:false}).limit(25))]);
+  const in30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  const lots=r.data.flatMap(x=>x.lots_reactifs.map(l=>({...l,reactif:x.nom,unite:x.unite})));
+  $('stoOut').innerHTML=`<div class="scroll"><table><thead><tr><th>Réactif</th><th>Stock total</th><th>Seuil d'alerte</th><th>Lots (restant · péremption)</th></tr></thead><tbody>${r.data.map(x=>{const t=x.lots_reactifs.reduce((s,l)=>s+Number(l.quantite_restante),0);return `<tr><td>${esc(x.nom)}</td><td class="m">${t} ${esc(x.unite||'')} ${x.seuil_alerte>0&&t<=x.seuil_alerte?'<span class="tag c">sous le seuil</span>':''}</td><td class="m">${x.seuil_alerte}</td><td>${x.lots_reactifs.map(l=>`<span class="chip">${esc(l.numero_lot)} · ${l.quantite_restante} · ${l.date_peremption?dtf(l.date_peremption):'—'}${l.date_peremption&&l.date_peremption<today?' <span class="tag c">périmé</span>':l.date_peremption&&l.date_peremption<=in30?' <span class="tag c">bientôt</span>':''}</span>`).join(' ')}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aucun réactif.</td></tr>'}</tbody></table></div>
+  <details class="box"><summary><b>Nouveau réactif</b></summary><form data-form="reac-new"><div class="row"><label>Nom<input name="nom" required maxlength="100"></label><label>Unité<input name="unite" maxlength="20" placeholder="tests, mL, boîtes"></label><label>Seuil d'alerte<input name="seuil" type="number" min="0" value="0" style="width:100px"></label><button class="p" type="submit">Ajouter</button></div></form></details>
+  <details class="box"><summary><b>Entrée de stock (réception d'un lot)</b></summary><form data-form="lot-in"><div class="row"><label>Réactif<select name="reactif">${r.data.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label><label>N° de lot<input name="lot" required maxlength="40"></label><label>Péremption<input type="date" name="per"></label><label>Quantité<input name="qte" type="number" min="1" step="any" required style="width:100px"></label><button class="p" type="submit">Enregistrer l'entrée</button></div></form></details>
+  <details class="box"><summary><b>Sortie de stock</b></summary><form data-form="lot-out"><div class="row"><label>Lot<select name="lot">${lots.filter(l=>l.quantite_restante>0).map(l=>`<option value="${l.id}">${esc(l.reactif)} · lot ${esc(l.numero_lot)} · reste ${l.quantite_restante}</option>`).join('')}</select></label><label>Quantité<input name="qte" type="number" min="0.01" step="any" required style="width:100px"></label><label>Motif<input name="motif" maxlength="100" placeholder="Série du jour, contrôle…"></label><button class="p" type="submit">Enregistrer la sortie</button></div></form></details>
+  <h2>Derniers mouvements</h2><div class="scroll"><table><tbody>${m.data.map(x=>`<tr><td>${dtt(x.date_mouvement)}</td><td>${esc(x.type)}</td><td class="m">${x.quantite}</td><td>${esc(x.lots_reactifs?.reactifs?.nom||'')} · lot ${esc(x.lots_reactifs?.numero_lot||'')}</td><td>${esc(x.motif||'')}</td></tr>`).join('')||'<tr><td class="hint">Aucun mouvement.</td></tr>'}</tbody></table></div>`};
+FORM['reac-new']=async v=>{await ok(sb.from('reactifs').insert({nom:v.nom.trim(),unite:nz(v.unite.trim()),seuil_alerte:+v.seuil||0}));toast('Réactif ajouté');LOAD.sto()};
+FORM['lot-in']=async v=>{let lot;const ex=await ok(sb.from('lots_reactifs').select('id').eq('reactif_id',v.reactif).eq('numero_lot',v.lot.trim()).maybeSingle());
+  if(ex.data)lot=ex.data.id;else lot=(await ok(sb.from('lots_reactifs').insert({reactif_id:+v.reactif,numero_lot:v.lot.trim(),date_peremption:nz(v.per)}).select('id').single())).data.id;
+  await ok(sb.from('mouvements_stock').insert({lot_id:lot,type:'entree',quantite:+v.qte,motif:'Réception'}));toast('Entrée enregistrée');LOAD.sto()};
+FORM['lot-out']=async v=>{await ok(sb.from('mouvements_stock').insert({lot_id:+v.lot,type:'sortie',quantite:+v.qte,motif:nz(v.motif.trim())}));toast('Sortie enregistrée');LOAD.sto()};
+
+/* ---------- Qualité ---------- */
+LOAD.qua=async()=>{await loadRefsLims();const [c,n]=await Promise.all([ok(sb.from('controles_qualite').select('*,catalogue_analyses(nom)').order('id',{ascending:false}).limit(40)),ok(sb.from('non_conformites').select('*').order('id',{ascending:false}).limit(40))]);
+  $('quaOut').innerHTML=`<h2 style="margin-top:0">Contrôles de qualité interne</h2>
+  <form data-form="cq-new"><div class="grid"><label>Analyse<select name="analyse">${CAT.filter(a=>a.type_resultat==='numerique').map(a=>`<option value="${a.id}">${esc(a.nom)}</option>`).join('')}</select></label><label>Niveau<input name="niveau" maxlength="20" placeholder="N1, N2…"></label><label>Valeur mesurée<input name="mes" type="number" step="any" required></label><label>Valeur cible<input name="cible" type="number" step="any" required></label><label>Écart-type<input name="sd" type="number" step="any" min="0"></label><label>Commentaire<input name="com" maxlength="150"></label></div><div class="row"><button class="p" type="submit">Enregistrer le contrôle</button><span class="hint">Conforme si l'écart à la cible ne dépasse pas 2 écarts-types.</span></div></form>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Analyse</th><th>Niveau</th><th>Mesurée</th><th>Cible</th><th>Résultat</th></tr></thead><tbody>${c.data.map(x=>`<tr><td>${dtf(x.date_controle)}</td><td>${esc(x.catalogue_analyses?.nom||'')}</td><td>${esc(x.niveau||'')}</td><td class="m">${x.valeur_mesuree}</td><td class="m">${x.valeur_cible}</td><td>${x.conforme===false?'<span class="tag c">non conforme</span>':x.conforme?'conforme':'—'}</td></tr>`).join('')||'<tr><td class="hint" colspan="6">Aucun contrôle.</td></tr>'}</tbody></table></div>
+  <h2>Non-conformités</h2><form data-form="nc-new"><div class="grid"><label>Type<select name="type"><option>Échantillon</option><option>Réactif</option><option>Équipement</option><option>Procédure</option><option>Résultat</option><option>Autre</option></select></label><label>Description<input name="description" required maxlength="300"></label><label>Action corrective<input name="action" maxlength="300"></label></div><div class="row"><button class="p" type="submit">Déclarer</button></div></form>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Action corrective</th><th>Statut</th><th></th></tr></thead><tbody>${n.data.map(x=>`<tr><td>${dtf(x.date_constat)}</td><td>${esc(x.type)}</td><td>${esc(x.description)}</td><td>${esc(x.action_corrective||'')}</td><td>${esc(x.statut)}</td><td>${x.statut==='ouverte'?`<button class="s" data-act="nc-close" data-id="${x.id}">Clôturer</button>`:''}</td></tr>`).join('')||'<tr><td class="hint" colspan="6">Aucune non-conformité.</td></tr>'}</tbody></table></div>`};
+FORM['cq-new']=async v=>{const m=+v.mes,c=+v.cible,sd=v.sd===''?null:+v.sd;await ok(sb.from('controles_qualite').insert({analyse_id:+v.analyse,niveau:nz(v.niveau.trim()),valeur_mesuree:m,valeur_cible:c,ecart_type:sd,conforme:sd?Math.abs(m-c)<=2*sd:null,commentaire:nz(v.com.trim())}));toast('Contrôle enregistré');LOAD.qua()};
+FORM['nc-new']=async v=>{await ok(sb.from('non_conformites').insert({type:v.type,description:v.description.trim(),action_corrective:nz(v.action.trim())}));toast('Non-conformité déclarée');LOAD.qua()};
+ACT['nc-close']=async d=>{await ok(sb.from('non_conformites').update({statut:'cloturee'}).eq('id',d.id));LOAD.qua()};
 
 /* ---------- Démarrage ---------- */
 (async()=>{const {data}=await sb.auth.getSession();if(data.session)await afterLogin(data.session);else show('login')})();
