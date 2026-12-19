@@ -1,96 +1,191 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Veille RAM Guinée</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-:root{--bg:#f4f6f7;--panel:#fff;--ink:#14232b;--muted:#5a6b73;--line:#d9e0e3;--accent:#0b6e7f;--accent-ink:#fff;--S:#2f8f83;--I:#b57d12;--R:#c8452d;--bad-bg:#fbeae6;--ok-bg:#e6f3f0;--font:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--panel:#16252d;--ink:#e6eef1;--muted:#97a9b1;--line:#294048;--accent:#4cc3d6;--accent-ink:#0f1a20;--S:#4db5a8;--I:#e8b958;--R:#ee7a62;--bad-bg:#3a2320;--ok-bg:#183530}}
+:root{--bg:#F4F7F5;--panel:#fff;--ink:#11261F;--muted:#55675F;--line:#DDE5E1;--line2:#B7C5BF;--accent:#0B6B57;--accent-d:#08493C;--accent-ink:#fff;--brand:#F2B134;
+--S:#123B6B;--Sbg:#DCEBFA;--I:#5E4106;--Ibg:#FBE3A6;--R:#7A1A10;--Rbg:#F8D7D1;--crit:#B3261E;--bad-bg:#FDECEA;--ok-bg:#E3F0EB;--warn-bg:#FBE3A6;
+--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;--side:#08493C}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1815;--panel:#16231F;--ink:#E4EEEA;--muted:#9DB1A9;--line:#2A3D37;--line2:#3D544C;--accent:#3FB596;--accent-d:#0B6B57;--accent-ink:#06201A;
+--S:#B9D8F7;--Sbg:#17324F;--I:#F6DA94;--Ibg:#4A3A12;--R:#F6B9AE;--Rbg:#4D1D18;--crit:#F28B82;--bad-bg:#3A1E1B;--ok-bg:#183530;--warn-bg:#4A3A12;--side:#062F27}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);padding:0 16px 48px}
-.wrap{max-width:1040px;margin:0 auto}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;padding-block:20px 8px}
-h1{font-size:24px;font-weight:600;margin:0}h2{font-size:15px;font-weight:600;margin:18px 0 6px}
-.muted,.hint{color:var(--muted);font-size:12.5px}
-label{display:flex;flex-direction:column;gap:3px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:0}
-select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 8px;min-width:0;max-width:100%}
-:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
-.tab{font:inherit;font-weight:500;padding:9px 16px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);cursor:pointer}
-.tab[aria-selected=true]{background:var(--panel);color:var(--ink)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:0 6px 6px 6px;padding:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;max-width:380px;margin:60px auto}
-.card label{margin-top:12px}.card input{width:100%}
-button.p{font:inherit;font-weight:500;background:var(--accent);color:var(--accent-ink);border:none;border-radius:4px;padding:8px 14px;cursor:pointer}
-button.s{font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-block:14px}
-.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 12px}.kpi b{display:block;font:500 22px var(--mono)}.kpi span{font-size:12px;color:var(--muted)}.kpi.bad b{color:var(--R)}
-.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
-td.m{font-family:var(--mono);white-space:nowrap}.err{background:var(--bad-bg)}
-.bar{display:inline-block;height:8px;border-radius:2px;background:var(--R);vertical-align:middle;min-width:1px}
-.alert td:first-child{border-left:3px solid var(--R)}
-.crit{border:2px solid var(--R);background:var(--bad-bg);border-radius:6px;padding:10px 12px;margin-bottom:12px}
-.tag{display:inline-block;font:500 11px var(--mono);padding:1px 6px;border-radius:3px;border:1px solid var(--line)}.tag.c{border-color:var(--R);color:var(--R)}
-.msg{margin-top:10px;padding:8px 10px;border-radius:4px;background:var(--bad-bg);font-size:13px}.msg.ok{background:var(--ok-bg)}
-.drop{border:2px dashed var(--line);border-radius:6px;padding:22px 16px;text-align:center;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.sir{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.sir button{font:500 13px var(--mono);border:none;background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
-.sir button[aria-pressed=true][data-v=S]{background:var(--S);color:#fff}.sir button[aria-pressed=true][data-v=I]{background:var(--I);color:#fff}.sir button[aria-pressed=true][data-v=R]{background:var(--R);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}.chip{border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}.chip b{font-family:var(--mono)}.chip button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0}
-[hidden]{display:none!important}
-.toast{position:fixed;right:16px;bottom:16px;max-width:360px;padding:10px 14px;border-radius:6px;font-size:13px;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.25);color:#fff}
-.toast.ok{background:var(--S)}.toast.bad{background:var(--R)}
-.box{border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:14px}
-.ana{border-top:1px solid var(--line);padding:10px 0}
-.chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;margin:6px 0}
-label.chk{flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
-label.chk input{padding:0}
-details>summary{cursor:pointer;padding:4px 0}
-.nav2{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.tab.ram{font-size:13px}
-.tabsep{align-self:center;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:0 6px}
-@media print{header,.tabs,.toast{display:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font)}
+.wrap{max-width:none;margin:0}
+h1{font:600 32px/1.15 var(--head);margin:0}h2{font:600 19px/1.3 var(--head);margin:22px 0 8px}
+.muted,.hint{color:var(--muted);font-size:13px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:0 12px;height:44px;min-width:0;max-width:100%}
+input[type=checkbox]{height:auto}
+:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+button{font:inherit}
+button.p{font-weight:600;background:var(--accent);color:var(--accent-ink);border:none;border-radius:10px;padding:0 18px;height:44px;cursor:pointer}
+button.p:hover{background:var(--accent-d);color:#fff}
+button.s{font-weight:500;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:0 16px;height:44px;cursor:pointer}
+button.s:hover{border-color:var(--accent)}
+td button.s,.chips button,.ana button.s{height:36px;padding:0 12px;font-size:13px}
+button:disabled{opacity:.55;cursor:not-allowed}
 
+/* --- coque : menu latéral + contenu --- */
+#vApp{display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh}
+#vApp>.tabs{grid-column:1;grid-row:1/-1;background:var(--side);color:#CFE6DE;padding:22px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto;margin:0}
+#vApp>header{grid-column:2;padding:30px 40px 6px;align-items:flex-end}
+#vApp>#pwBox{grid-column:2;padding:0 40px}
+#vApp>.panel,#vApp>#hLot{grid-column:2;margin-inline:40px}
+#vApp>.panel{background:transparent;border:none;padding:6px 0 40px;border-radius:0;max-width:1180px}
+#vApp>.panel#lot{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:40px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 18px}
+.brand i{width:36px;height:36px;border-radius:10px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+.brand b{display:block;font:600 17px var(--head);color:#fff}.brand span{font-size:12px;color:#A5CBBE}
+.tab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:500;font-size:14px;padding:10px 12px;border:none;border-radius:10px;background:transparent;color:#CFE6DE;cursor:pointer;min-height:44px}
+.tab:hover{background:rgba(255,255,255,.08)}
+.tab[aria-selected=true]{background:rgba(255,255,255,.16);color:#fff}
+.tab svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.ram{font-size:14px}
+.tabsep{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#A5CBBE;padding:18px 12px 4px}
+.sidefoot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);display:flex;gap:10px;align-items:center}
+.sidefoot .av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#08493C;font:600 13px var(--font);display:flex;align-items:center;justify-content:center;flex:none}
+.sidefoot #who{color:#fff;font-size:12.5px;line-height:1.35;word-break:break-word}
+.sidebtns{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.sidebtns button{background:none;border:none;color:#A5CBBE;text-align:left;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px;min-height:36px}
+.sidebtns button:hover{background:rgba(255,255,255,.08);color:#fff}
+.pagehead{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-end;width:100%}
+.pagehead .crumb{font-size:13px;color:var(--muted)}
+
+/* --- cartes et indicateurs --- */
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:420px;margin:0}
+.card label{margin-top:14px}.card input{width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-block:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi b{display:block;font:600 34px/1.15 var(--head);color:var(--ink)}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.kpi.bad{background:var(--bad-bg);border-color:#E8A9A2}.kpi.bad b{color:var(--crit)}
+.kpi[data-act]:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(8,73,60,.12)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.filters label{flex:1 1 170px}.filters select,.filters input{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(11,107,87,.045)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.m{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.bar{display:inline-block;height:10px;border-radius:999px;background:var(--crit);vertical-align:middle;min-width:2px}
+.alert td:first-child{border-left:4px solid var(--crit)}
+.crit{border:1px solid #E8A9A2;border-left:6px solid var(--crit);background:var(--bad-bg);border-radius:14px;padding:16px 20px;margin-bottom:16px;color:var(--ink)}
+.crit b{font:600 17px var(--head);color:var(--crit)}
+.tag{display:inline-block;font-weight:600;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink)}
+.tag.c{background:transparent;border:1px solid var(--crit);color:var(--crit);border-radius:6px;padding:2px 8px}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bad-bg);font-size:13.5px}.msg.ok{background:var(--ok-bg)}
+.drop{border:2px dashed var(--line2);border-radius:14px;padding:30px 16px;text-align:center;color:var(--muted);background:var(--panel)}
+.sir{display:inline-flex;gap:6px}
+.sir button{font:700 15px var(--head);border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--ink);width:48px;height:44px;cursor:pointer}
+.sir button[aria-pressed=true][data-v=S]{background:var(--Sbg);color:var(--S);border-color:var(--S)}
+.sir button[aria-pressed=true][data-v=I]{background:var(--Ibg);color:var(--I);border-color:var(--I)}
+.sir button[aria-pressed=true][data-v=R]{background:var(--Rbg);color:var(--R);border-color:var(--R)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+.chip{border-radius:10px;padding:6px 10px;font-size:13.5px;font-weight:500;display:inline-flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line)}
+.chip b{font:700 14px var(--head);min-width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}
+.chip.rS{background:var(--Sbg);color:var(--S);border-color:transparent}.chip.rI{background:var(--Ibg);color:var(--I);border-color:transparent}.chip.rR{background:var(--Rbg);color:var(--R);border-color:transparent}
+.chips button{border:none;background:none;color:inherit;cursor:pointer;font-size:16px;padding:0 4px;opacity:.7}
+[hidden]{display:none!important}
+.toast{position:fixed;right:16px;bottom:16px;max-width:360px;padding:12px 16px;border-radius:12px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);color:#fff}
+.toast.ok{background:var(--accent)}.toast.bad{background:var(--crit)}
+.ana{border-top:1px solid var(--line);padding:16px 0}
+.chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px;margin:8px 0}
+label.chk{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);min-height:32px}
+label.chk input{height:auto;width:auto}
+details>summary{cursor:pointer;padding:6px 0}
+.nav2{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+
+/* --- avancement d'une demande --- */
+.steps{list-style:none;margin:16px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.steps li{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.steps li i{display:block;height:8px;border-radius:999px;background:var(--line)}
+.steps li.d i{background:var(--accent)}.steps li.n i{background:var(--brand)}
+.steps li:not(.d):not(.n){color:var(--muted)}
+/* --- jauge de valeurs de référence --- */
+.refbar{position:relative;height:8px;border-radius:999px;background:var(--line);margin:10px 0 4px;min-width:150px;max-width:260px;flex:1 1 150px}
+.refbar u{position:absolute;top:0;bottom:0;background:#B9DCCD;border-radius:999px}
+.refbar s{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--accent)}
+.refbar s.out{background:#B26B00;box-shadow:0 0 0 1px #B26B00}
+/* --- carte de chaleur --- */
+.heat{display:grid;gap:6px;min-width:560px}
+.heat div{border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;color:#11261F;font:600 15px var(--head);text-align:center}
+.heat div small{font:400 11px var(--font);color:#3A4E46}
+.heat .hh{min-height:0;background:none;font:600 12px var(--font);color:var(--muted);padding:4px 2px}
+.heat .rh{align-items:flex-start;background:none;font:italic 400 13px var(--font);color:var(--ink);justify-content:center}
+.heat .na{background:#F1F4F2;color:#6B7B74}
+@media (prefers-color-scheme:dark){.heat .na{background:#1E2D28}}
+
+/* --- connexion en deux volets --- */
+#vLogin{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#vLogin .hero{background:var(--side);color:#CFE6DE;padding:56px;display:flex;flex-direction:column;justify-content:center;gap:22px;position:relative;overflow:hidden}
+#vLogin .hero h2{font:600 40px/1.15 var(--head);color:#fff;margin:0;max-width:520px}
+#vLogin .hero ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:15px}
+#vLogin .hero li{display:flex;gap:10px;align-items:flex-start}
+#vLogin .hero li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308493C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat;margin-top:2px}
+#vLogin .hero .dish{position:absolute;right:-90px;bottom:-90px;width:360px;height:360px;border-radius:50%;border:2px solid rgba(255,255,255,.14);opacity:.9}
+#vLogin .hero .dish:after{content:"";position:absolute;inset:40px;border-radius:50%;border:2px solid rgba(255,255,255,.1)}
+#vLogin .formside{display:flex;align-items:center;justify-content:center;padding:32px}
+@media (max-width:900px){
+ #vApp{display:flex;flex-direction:column;min-height:0}
+ #vApp>.tabs{order:-1;position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;gap:4px}
+ .tab{min-height:40px;padding:8px 12px}.tabsep{width:100%;padding-top:10px}.sidebtns{flex-direction:row;flex-wrap:wrap}
+ #vApp>.tabs .brand,#vApp>.tabs .sidefoot{width:100%}
+ .tab{width:auto}
+ #vApp>header,#vApp>#pwBox{padding-inline:16px}#vApp>header{padding-top:18px}h1{font-size:26px}
+ #vApp>.panel,#vApp>#hLot{margin-inline:16px}
+ #vLogin{grid-template-columns:1fr}#vLogin .hero{padding:32px 24px}#vLogin .hero h2{font-size:28px}
+}
+@media print{#vApp>.tabs,header,.toast{display:none}#vApp{display:block}}
 </style></head><body>
 <div class="wrap">
 
 <section id="vLogin" hidden>
-  <div class="card">
-    <h1 style="font-size:20px">Veille RAM Guinée</h1>
-    <p class="muted" style="margin:4px 0 0">Connexion réservée aux laboratoires, cliniciens et autorités.</p>
+  <div class="hero">
+    <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#08493C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.6"/><circle cx="14.5" cy="9" r="1"/><circle cx="14" cy="14.5" r="2"/></svg></i><div><b>Veille RAM</b><span>Guinée</span></div></div>
+    <h2>La résistance aux antibiotiques, suivie laboratoire par laboratoire.</h2>
+    <ul><li>Patients, demandes, résultats et validation biologique au même endroit</li><li>Antibiogrammes transmis sans identité à la surveillance nationale</li><li>Chaque laboratoire ne voit que ses propres données</li></ul>
+    <span class="dish" aria-hidden="true"></span>
+  </div>
+  <div class="formside"><div class="card">
+    <h1 style="font-size:26px">Connexion</h1>
+    <p class="muted" style="margin:6px 0 0">Réservée aux laboratoires, cliniciens et autorités.</p>
     <form id="fLogin">
       <label for="em">E-mail<input id="em" type="email" autocomplete="username" required></label>
       <label for="pw">Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
-      <div class="row"><button class="p" id="bLogin" type="submit">Se connecter</button></div>
+      <div class="row"><button class="p" id="bLogin" type="submit" style="width:100%">Se connecter</button></div>
       <div id="loginMsg"></div>
     </form>
-  </div>
+  </div></div>
 </section>
 
 <section id="vApp" hidden>
   <header>
-    <div><h1>Veille RAM Guinée</h1><span class="muted" id="who"></span></div>
-    <button class="s" id="bOut">Se déconnecter</button>
+    <div class="pagehead"><div><div class="crumb" id="crumb">Veille RAM Guinée</div><h1 id="pageTitle">Accueil</h1></div></div>
   </header>
+  <div id="pwBox"></div>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-t="home" aria-selected="false">Accueil</button>
-    <button class="tab" role="tab" data-t="pat" aria-selected="false">Patients</button>
-    <button class="tab" role="tab" data-t="dem" aria-selected="false">Demandes</button>
-    <button class="tab" role="tab" data-t="pai" aria-selected="false">Paillasse</button>
-    <button class="tab" role="tab" data-t="cai" aria-selected="false">Caisse</button>
-    <button class="tab" role="tab" data-t="cat" aria-selected="false">Catalogue</button>
-    <button class="tab" role="tab" data-t="sto" aria-selected="false">Stock</button>
-    <button class="tab" role="tab" data-t="qua" aria-selected="false">Qualité</button>
+    <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#08493C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.6"/><circle cx="14.5" cy="9" r="1"/><circle cx="14" cy="14.5" r="2"/></svg></i><div><b>Veille RAM</b><span id="brandLab">Guinée</span></div></div>
+    <button class="tab" role="tab" data-t="home" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+    <button class="tab" role="tab" data-t="pat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Patients</span></button>
+    <button class="tab" role="tab" data-t="dem" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/></svg><span>Demandes</span></button>
+    <button class="tab" role="tab" data-t="pai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span>Paillasse</span></button>
+    <button class="tab" role="tab" data-t="cai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2"/></svg><span>Caisse</span></button>
+    <button class="tab" role="tab" data-t="cat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg><span>Catalogue</span></button>
+    <button class="tab" role="tab" data-t="sto" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>Stock</span></button>
+    <button class="tab" role="tab" data-t="qua" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg><span>Qualité</span></button>
+    <button class="tab" role="tab" data-t="eq" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 2.7-5 6-5s6 2 6 5M17 8a2.5 2.5 0 1 1 0 5M18 15c2 .5 3 2 3 4"/></svg><span>Équipe</span></button>
     <span class="tabsep" id="sepRam">Surveillance RAM</span>
-    <button class="tab ram" role="tab" data-t="dash" aria-selected="true">Tableau de bord</button>
-    <button class="tab ram" role="tab" data-t="imp" aria-selected="false">Importer un fichier</button>
-    <button class="tab ram" role="tab" data-t="sai" aria-selected="false">Saisir un antibiogramme</button>
-    <button class="tab ram" role="tab" data-t="phe" aria-selected="false">Phénotypes à confirmer</button>
+    <button class="tab ram" role="tab" data-t="dash" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9"/></svg><span>Tableau de bord</span></button>
+    <button class="tab ram" role="tab" data-t="imp" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"/></svg><span>Importer un fichier</span></button>
+    <button class="tab ram" role="tab" data-t="sai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Saisir un antibiogramme</span></button>
+    <button class="tab ram" role="tab" data-t="phe" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></svg><span>Phénotypes à confirmer</span></button>
+    <div class="sidefoot"><span class="av" id="av">?</span><div><div id="who"></div></div></div>
+    <div class="sidebtns"><button id="bPw" type="button">Changer mon mot de passe</button><button id="bOut" type="button">Se déconnecter</button></div>
   </div>
 
 
@@ -100,7 +195,7 @@ details>summary{cursor:pointer;padding:4px 0}
     <div id="patForm"></div><div id="patOut" style="margin-top:10px"></div>
   </div>
   <div class="panel" id="p-dem" hidden>
-    <div class="row" style="margin-top:0"><label for="demF">Statut<select id="demF"><option value="">Toutes</option><option value="enregistree">Enregistrées</option><option value="prelevee">Prélevées</option><option value="recue">Reçues</option><option value="en_cours">En cours</option><option value="validee">Validées</option><option value="rendue">Rendues</option><option value="annulee">Annulées</option></select></label><span class="hint">Pour créer une demande, choisissez d'abord un patient (onglet Patients).</span></div>
+    <div class="row" style="margin-top:0"><label for="demF">Statut<select id="demF"><option value="">Toutes</option><option value="enregistree">Enregistrées</option><option value="prelevee">Prélevées</option><option value="recue">Reçues</option><option value="en_cours">En cours</option><option value="validee">Validées</option><option value="rendue">Rendues</option><option value="annulee">Annulées</option></select></label><span class="hint" id="demHint">Pour créer une demande, choisissez d'abord un patient (onglet Patients).</span></div>
     <div id="demForm"></div><div id="demOut" style="margin-top:10px"></div><div id="demDetail"></div>
   </div>
   <div class="panel" id="p-pai" hidden>
@@ -114,6 +209,7 @@ details>summary{cursor:pointer;padding:4px 0}
   <div class="panel" id="p-cat" hidden><div id="catOut"></div></div>
   <div class="panel" id="p-sto" hidden><div id="stoOut"></div></div>
   <div class="panel" id="p-qua" hidden><div id="quaOut"></div></div>
+  <div class="panel" id="p-eq" hidden><div id="eqOut"></div></div>
 
   <div class="panel" id="p-dash" hidden>
     <div class="filters">
@@ -234,15 +330,18 @@ function show(v){$('boot').hidden=true;$('vLogin').hidden=v!=='login';$('vApp').
 async function afterLogin(session){
   const {data:u,error}=await sb.from('utilisateurs').select('role,laboratoire_id,email,fonction').eq('id',session.user.id).maybeSingle();
   if(error||!u){await sb.auth.signOut();show('login');$('loginMsg').innerHTML='<div class="msg">Ce compte n\'est rattaché à aucun profil. Contactez l\'administrateur.</div>';return}
-  ME=u;
+  ME=u;ME_ID=session.user.id;
   const [l,g,a]=await Promise.all([sb.from('laboratoires').select('id,nom').order('nom'),sb.from('ref_germes').select('id,nom,groupe_gram').order('nom'),sb.from('ref_antibiotiques').select('id,nom,classe').order('nom')]);
   if(l.error||g.error||a.error){show('login');$('loginMsg').innerHTML='<div class="msg">Chargement impossible. Réessayez.</div>';return}
   REF={labs:l.data,germes:g.data,atb:a.data};buildMaps();
   const lab=REF.labs.find(x=>x.id===u.laboratoire_id);
   $('who').textContent=u.email+' · '+({admin:'Administrateur',laboratoire:'Laboratoire : '+(lab?lab.nom:'?')+' ('+({biologiste:'biologiste',technicien:'technicien',accueil:'accueil',caissier:'caissier',responsable_qualite:'resp. qualité'}[u.fonction]||u.fonction)+')',clinicien:'Clinicien',autorite:'Autorité'}[u.role]||u.role);
+  $('av').textContent=(u.email||'?').slice(0,2).toUpperCase();$('brandLab').textContent=lab?lab.nom:(u.role==='admin'?'Administration':'Guinée');
   const canWrite=u.role==='admin'||u.role==='laboratoire';
-  const isLab=u.role==='laboratoire';['home','pat','dem','pai','cai','cat','sto','qua'].forEach(t=>document.querySelector('[data-t='+t+']').hidden=!isLab);$('sepRam').hidden=!isLab;
-  document.querySelector('[data-t=imp]').hidden=!canWrite;document.querySelector('[data-t=sai]').hidden=!canWrite;document.querySelector('[data-t=phe]').hidden=!canWrite;
+  const isLab=u.role==='laboratoire';
+  const ALLOWED=isLab?(TABS_FONCTION[u.fonction]||['home']):(u.role==='admin'?['dash','imp','sai','phe']:['dash']);
+  document.querySelectorAll('.tab').forEach(b=>b.hidden=!ALLOWED.includes(b.dataset.t));
+  $('sepRam').hidden=!(isLab&&ALLOWED.includes('dash'));
   $('pl').innerHTML='<option value="">Tous</option>'+(u.role==='admin'?REF.labs:REF.labs.filter(x=>x.id===u.laboratoire_id)).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('');
   $('pheForm').innerHTML='';PHE_ROWS=[];
   const labs=u.role==='admin'?REF.labs.filter(x=>!/^Non attribu/.test(x.nom)):REF.labs.filter(x=>x.id===u.laboratoire_id);
@@ -252,7 +351,7 @@ async function afterLogin(session){
   $('fType').innerHTML=TYPES_LIST.map(t=>`<option>${esc(t)}</option>`).join('');
   $('fGerm').innerHTML='<option value="">Culture négative</option>'+REF.germes.map(g=>`<option value="${g.id}">${esc(g.nom)}</option>`).join('');
   $('fAtb').innerHTML=REF.atb.map(a=>`<option value="${a.id}">${esc(a.nom)}</option>`).join('');
-  show('app');renderLot();CAT=[];PRESC=[];DD=null;tab(isLab?'home':'dash');
+  show('app');renderLot();CAT=[];PRESC=[];DD=null;$('pwBox').innerHTML='';tab(ALLOWED[0]);
 }
 $('fLogin').onsubmit=async e=>{e.preventDefault();$('bLogin').disabled=true;$('loginMsg').innerHTML='';
   const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
@@ -262,8 +361,10 @@ $('fLogin').onsubmit=async e=>{e.preventDefault();$('bLogin').disabled=true;$('l
 $('bOut').onclick=async()=>{await sb.auth.signOut();ME=null;LOT=[];TR=null;DD=null;CAT=[];PRESC=[];['patOut','demOut','demDetail','demForm','patForm','paiOut','caiOut','catOut','stoOut','quaOut','homeOut'].forEach(i=>$(i).innerHTML='');show('login')};
 
 /* ---------- Onglets ---------- */
-const PANELS=['home','pat','dem','pai','cai','cat','sto','qua','dash','imp','sai','phe'];
+const PANELS=['home','pat','dem','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe'];
+const TITRES={home:'Accueil',pat:'Patients',dem:'Demandes',pai:'Paillasse',cai:'Caisse',cat:'Catalogue',sto:'Stock',qua:'Qualité',eq:'Équipe',dash:'Tableau de bord',imp:'Importer un fichier',sai:'Saisir un antibiogramme',phe:'Phénotypes à confirmer'};
 function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  $('pageTitle').textContent=TITRES[t]||'';$('crumb').textContent=['dash','imp','sai','phe'].includes(t)?'Surveillance RAM':'Laboratoire';
   PANELS.forEach(x=>$('p-'+x).hidden=x!==t);
   const wr=t==='imp'||t==='sai';$('hLot').hidden=!wr;$('lot').hidden=!wr;if(t==='dash'&&ME)loadDash();if(t==='phe'&&ME)loadPhe();if(ME&&ME.role==='laboratoire')tabLoad(t)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -309,6 +410,11 @@ function renderDash(){
   const line=(o,cls)=>`<tr class="${cls}"><td>${esc(o.germe)}</td><td>${esc(o.atb)}${o.intr?' <span class="hint">(résistance naturelle)</span>':''}</td><td class="m">${o.n}</td><td class="m">${(o.p*100).toFixed(1)} %</td><td><span class="bar" style="width:${Math.round(o.p*120)}px"></span></td></tr>`;
   const head='<thead><tr><th>Germe</th><th>Antibiotique</th><th>Tests</th><th>% R</th><th></th></tr></thead>';
   if(alerts.length)h+=`<h2>Alertes</h2><div class="scroll"><table>${head}<tbody>${alerts.slice(0,30).map(o=>line(o,'alert')).join('')}</tbody></table></div>`;
+  {const cnt=(k)=>{const c=new Map();rows.forEach(o=>c.set(o[k],(c.get(o[k])||0)+o.n));return [...c.entries()].sort((x,y2)=>y2[1]-x[1]).slice(0,6).map(x=>x[0])};
+   const G=cnt('germe'),A=cnt('atb');
+   if(G.length&&A.length){const idx=new Map(rows.map(o=>[o.germe+'¦'+o.atb,o]));
+    const mix=p=>{const a0=[247,241,225],b0=[228,144,127];return 'rgb('+a0.map((v,i)=>Math.round(v+(b0[i]-v)*p)).join(',')+')'};
+    h+=`<h2>Résistance par germe et antibiotique</h2><div class="scroll" style="padding:16px"><div class="heat" role="table" aria-label="Carte de chaleur de la résistance" style="grid-template-columns:150px repeat(${A.length},minmax(70px,1fr))"><div class="hh" role="columnheader"></div>${A.map(x=>`<div class="hh" role="columnheader">${esc(x)}</div>`).join('')}${G.map(g=>`<div class="rh" role="rowheader">${esc(g)}</div>${A.map(x=>{const o=idx.get(g+'¦'+x);return o?`<div role="cell" style="background:${mix(o.p)}">${Math.round(o.p*100)} %<small>n = ${o.n}</small></div>`:'<div class="na" role="cell">·<small>non testé</small></div>'}).join('')}`).join('')}</div><p class="hint" style="margin:10px 0 0">% résistant, nombre de tests (n). Les 6 germes et 6 antibiotiques les plus testés.</p></div>`}}
   h+=`<h2>Toutes les combinaisons</h2><div class="scroll"><table>${head}<tbody>${rows.slice(0,300).map(o=>line(o,'')).join('')||'<tr><td colspan="5" class="hint">Aucune combinaison avec ce minimum de tests.</td></tr>'}</tbody></table></div>${rows.length>300?`<p class="hint">300 premières lignes sur ${rows.length}. Affinez avec les filtres.</p>`:''}<p class="hint">Les résistances naturelles sont exclues des alertes. La liste est à faire valider par un microbiologiste.</p>`;
   $('dashOut').innerHTML=h;
 }
@@ -436,7 +542,15 @@ const age=d=>{if(!d)return '';const a=(Date.now()-new Date(d))/31557600000;retur
 const ST_DEM={enregistree:'Enregistrée',prelevee:'Prélevée',recue:'Reçue',en_cours:'En cours',validee:'Validée',rendue:'Rendue',annulee:'Annulée'};
 const ST_RES={saisi:'Saisi',valide_tech:'Validé (technique)',valide_bio:'Validé (biologiste)'};
 const isBio=()=>ME&&(ME.role==='admin'||ME.fonction==='biologiste');
-let CAT=[],PRESC=[];
+let CAT=[],PRESC=[],ME_ID=null;
+const TABS_FONCTION={
+  biologiste:['home','pat','dem','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe'],
+  accueil:['home','pat','dem','cai'],
+  caissier:['home','dem','cai'],
+  technicien:['home','dem','pai','sto','qua','dash','imp','sai'],
+  responsable_qualite:['home','dem','pai','sto','qua','dash']};
+const FRONT=['accueil','caissier','biologiste'];
+const isFront=()=>!!ME&&ME.role==='laboratoire'&&FRONT.includes(ME.fonction);
 async function loadRefsLims(){
   const [c,p]=await Promise.all([ok(sb.from('catalogue_analyses').select('*').order('section').order('nom')),ok(sb.from('prescripteurs').select('*').eq('actif',true).order('nom'))]);
   CAT=c.data;PRESC=p.data}
@@ -458,8 +572,8 @@ LOAD.home=async()=>{
     ok(sb.from('lots_reactifs').select('id,date_peremption,quantite_restante').lte('date_peremption',in30).gt('quantite_restante',0))]);
   const bas=reac.data.filter(r=>r.seuil_alerte>0&&r.lots_reactifs.reduce((s,l)=>s+Number(l.quantite_restante),0)<=r.seuil_alerte).length;
   const k=(n,l,cls,t)=>`<div class="kpi ${cls||''}"${t?` data-act="goto" data-t="${t}" style="cursor:pointer"`:''}><b>${n}</b><span>${l}</span></div>`;
-  $('homeOut').innerHTML=`<h2 style="margin-top:0">Aujourd'hui</h2><div class="kpis">${k(dj,'demandes du jour','','dem')}${k(cours,'demandes en cours','','pai')}${k(vt,'résultats à valider (technique)','','pai')}${k(vb,'résultats à valider (biologiste)',vb?'bad':'','pai')}${k(imp,'factures à encaisser','','cai')}${k(bas,'réactifs sous le seuil',bas?'bad':'','sto')}${k(lots.data.length,'lots périmés ou à moins de 30 jours',lots.data.length?'bad':'','sto')}${k(nc,'non-conformités ouvertes',nc?'bad':'','qua')}</div>
-  <div class="row"><button class="p" data-act="goto" data-t="pat">Nouveau patient</button><button class="s" data-act="goto" data-t="dem">Voir les demandes</button></div>`};
+  $('homeOut').innerHTML=`<h2 style="margin-top:0">Aujourd'hui</h2><div class="kpis">${k(dj,'demandes du jour','','dem')}${k(cours,'demandes en cours','','pai')}${k(vt,'résultats à valider (technique)','','pai')}${k(vb,'résultats à valider (biologiste)',vb?'bad':'','pai')}${isFront()?k(imp,'factures à encaisser','','cai'):''}${k(bas,'réactifs sous le seuil',bas?'bad':'','sto')}${k(lots.data.length,'lots périmés ou à moins de 30 jours',lots.data.length?'bad':'','sto')}${k(nc,'non-conformités ouvertes',nc?'bad':'','qua')}</div>
+  <div class="row">${ME.fonction==='accueil'||ME.fonction==='biologiste'?'<button class="p" data-act="goto" data-t="pat">Nouveau patient</button>':''}<button class="s" data-act="goto" data-t="dem">Voir les demandes</button></div>`};
 ACT.goto=d=>tab(d.t);
 
 /* ---------- Patients ---------- */
@@ -484,16 +598,17 @@ ACT['pat-hist']=async d=>{const {data}=await ok(sb.from('demandes').select('id,n
 
 /* ---------- Demandes ---------- */
 let DEM_PAT=null;
-LOAD.dem=async()=>{await loadRefsLims();$('demF').onchange=safe(listDem);await listDem()};
+LOAD.dem=async()=>{$('demHint').hidden=!(ME.fonction==='accueil'||ME.fonction==='biologiste');await loadRefsLims();$('demF').onchange=safe(listDem);await listDem()};
 async function listDem(){const {data}=await ok(sb.from('demandes').select('id,numero,date_demande,statut,urgence,patients(nom,prenom,numero),factures(montant_total,remise,statut)').order('id',{ascending:false}).limit(150));
   const f=$('demF').value;const rows=data.filter(d=>!f||d.statut===f);
-  $('demOut').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Statut</th><th>Facture</th><th></th></tr></thead><tbody>${rows.map(d=>`<tr><td class="m">${esc(d.numero)}${d.urgence?' <span class="tag c">urgent</span>':''}</td><td>${dtf(d.date_demande)}</td><td>${esc(d.patients?.nom||'')} ${esc(d.patients?.prenom||'')}</td><td>${esc(ST_DEM[d.statut])}</td><td>${asArr(d.factures)[0]?esc(asArr(d.factures)[0].statut):''}</td><td><button class="s" data-act="dem-open" data-id="${d.id}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Aucune demande.</p>'}
-ACT['dem-new']=async d=>{tab('dem');await loadRefsLims();DEM_PAT=null;
-  if(!CAT.length){$('demForm').innerHTML='<div class="msg">Le catalogue d\'analyses est vide. Ouvrez l\'onglet Catalogue pour l\'initialiser.</div>';return}
+  $('demOut').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Statut</th><th>Facture</th><th></th></tr></thead><tbody>${rows.map(d=>`<tr><td class="m">${esc(d.numero)}${d.urgence?' <span class="tag c">urgent</span>':''}</td><td>${dtf(d.date_demande)}</td><td>${d.patients?esc(d.patients.nom)+' '+esc(d.patients.prenom||''):'—'}</td><td>${esc(ST_DEM[d.statut])}</td><td>${asArr(d.factures)[0]?esc(asArr(d.factures)[0].statut):''}</td><td><button class="s" data-act="dem-open" data-id="${d.id}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Aucune demande.</p>'}
+ACT['dem-new']=async d=>{if(!(ME.fonction==='accueil'||ME.fonction==='biologiste'))throw new Error('Réservé à l\'accueil.');tab('dem');await loadRefsLims();DEM_PAT=null;
+  if(!CAT.length){$('demForm').innerHTML='<div class="msg">Le catalogue d\'analyses est vide. Le biologiste doit le charger dans l\'onglet Catalogue.</div>';return}
   const groups={};CAT.filter(a=>a.actif).forEach(a=>(groups[a.section]=groups[a.section]||[]).push(a));
   $('demForm').innerHTML=`<div class="box"><h2 style="margin-top:0">Nouvelle demande</h2>
   <p>Patient : <b id="demPatName">non choisi</b></p><label>Chercher un patient<input id="demPatQ" placeholder="Nom, prénom, n°, téléphone"></label><div id="demPatRes"></div>
   <div class="grid" style="margin-top:12px"><label>Prescripteur<select id="demPresc"><option value="">Aucun</option>${PRESC.map(p=>`<option value="${p.id}">${esc(p.nom)}${p.service?' ('+esc(p.service)+')':''}</option>`).join('')}</select></label>
+  <details style="grid-column:1/-1"><summary class="hint">Prescripteur absent de la liste ?</summary><div class="row"><label>Nom<input id="prNom" maxlength="80"></label><label>Service<input id="prSrv" maxlength="80"></label><button class="s" type="button" data-act="presc-add">Ajouter</button></div></details>
   <label style="justify-content:end"><span><input type="checkbox" id="demUrg"> Urgence</span></label></div>
   <h2>Analyses demandées</h2>${Object.keys(groups).map(s=>`<details open><summary><b>${esc(s)}</b></summary><div class="chkgrid">${groups[s].map(a=>`<label class="chk"><input type="checkbox" data-an="${a.id}" data-prix="${a.prix}"> ${esc(a.nom)} <span class="hint">${a.prix?money(a.prix):'prix non défini'}</span></label>`).join('')}</div></details>`).join('')}
   <p>Total : <b id="demTot">0 GNF</b></p><div class="row"><button class="p" data-act="dem-save">Enregistrer la demande</button><button class="s" data-act="dem-cancel">Annuler</button></div></div>`;
@@ -518,7 +633,7 @@ async function openDemande(id){
   renderDemande();$('demDetail').scrollIntoView({behavior:'smooth',block:'start'})}
 function interp(v,min,max){if(v==null||isNaN(v))return null;if(min!=null&&v<min)return 'bas';if(max!=null&&v>max)return 'haut';return (min!=null||max!=null)?'normal':null}
 function renderDemande(){
-  const d=DD,p=d.patients,f=d.factures;
+  const d=DD,p=d.patients,f=d.factures,front=isFront();
   const ech=d.echantillons.map(e=>`<tr><td class="m">${esc(e.code)}</td><td>${esc(e.type_echantillon)}</td><td>${e.date_prelevement?dtt(e.date_prelevement):`<button class="s" data-act="sp-prel" data-id="${e.id}">Marquer prélevé</button>`}</td><td>${e.date_reception?dtt(e.date_reception):`<button class="s" data-act="sp-rec" data-id="${e.id}">Réceptionner</button>`}</td><td>${e.conforme===false?`<span class="tag c">non conforme</span> ${esc(e.motif_non_conformite||'')}`:e.conforme?'conforme':`<button class="s" data-act="sp-nc" data-id="${e.id}">Non conforme</button>`}</td></tr>`).join('');
   const blocks=d.demande_analyses.map(da=>{const a=da.catalogue_analyses;return a.type_resultat==='bacterio'?bactBlock(da,a):resBlock(da,a)}).join('');
   const paid=f?asArr(f.paiements).reduce((s,x)=>s+Number(x.montant),0):0,net=f?Number(f.montant_total)-Number(f.remise):0,reste=Math.max(0,net-paid);
@@ -527,10 +642,13 @@ function renderDemande(){
    <div class="row"><label>Montant<input id="payM" type="number" min="1" step="1" value="${reste||''}" style="width:130px"></label><label>Mode<select id="payMode"><option value="especes">Espèces</option><option value="mobile">Mobile money</option><option value="carte">Carte</option><option value="assurance">Assurance</option></select></label><button class="p" data-act="pay-add">Encaisser</button>
    <label>Remise<input id="payRem" type="number" min="0" step="1" value="${f.remise}" style="width:110px"></label><button class="s" data-act="pay-rem">Appliquer la remise</button></div>`:'';
   $('demDetail').innerHTML=`<div class="box"><div class="row" style="margin-top:0;justify-content:space-between"><div><h2 style="margin:0">Demande ${esc(d.numero)} ${d.urgence?'<span class="tag c">urgent</span>':''}</h2>
-   <span class="muted">${esc(p.nom)} ${esc(p.prenom||'')} · ${esc(p.numero)} · ${esc(p.sexe||'')} ${esc(age(p.date_naissance))} · ${esc(p.telephone||'')}<br>Prescripteur : ${esc(d.prescripteurs?.nom||'aucun')} · ${dtf(d.date_demande)} · <b>${esc(ST_DEM[d.statut])}</b></span></div>
-   <div class="row" style="margin:0"><button class="p" data-act="cr-print">Compte rendu</button><button class="s" data-act="dem-rendue">Marquer rendue</button><button class="s" data-act="dem-annule">Annuler la demande</button><button class="s" data-act="dem-close">Fermer</button></div></div>
+   <span class="muted">${p?`${esc(p.nom)} ${esc(p.prenom||'')} · ${esc(p.numero)} · ${esc(p.sexe||'')} ${esc(age(p.date_naissance))} · ${esc(p.telephone||'')}`:'Identité du patient réservée à l\'accueil'}<br>Prescripteur : ${esc(d.prescripteurs?.nom||'aucun')} · ${dtf(d.date_demande)} · <b>${esc(ST_DEM[d.statut])}</b></span></div>
+   <div class="row" style="margin:0">${front?'<button class="p" data-act="cr-print">Compte rendu</button><button class="s" data-act="dem-rendue">Marquer rendue</button><button class="s" data-act="dem-annule">Annuler la demande</button>':''}<button class="s" data-act="dem-close">Fermer</button></div></div>
+   ${stepper(d)}
    <h2>Prélèvements et réception</h2><div class="scroll"><table><thead><tr><th>Code à étiqueter</th><th>Type</th><th>Prélevé</th><th>Reçu</th><th>Conformité</th></tr></thead><tbody>${ech}</tbody></table></div>
    <h2>Analyses</h2>${blocks}${fac}</div>`}
+function stepper(d){const O=['enregistree','prelevee','recue','en_cours','validee','rendue'];if(d.statut==='annulee')return '<p><span class="tag c">Demande annulée</span></p>';const i=O.indexOf(d.statut);
+  return `<ol class="steps" aria-label="Avancement de la demande">${O.map((k,j)=>`<li class="${j<=i?(j===i&&j<5?'n':'d'):''}"><i></i>${ST_DEM[k]}</li>`).join('')}</ol>`}
 ACT['dem-close']=()=>{DD=null;$('demDetail').innerHTML=''};
 async function refreshStatut(){const d=DD;let st=d.statut;if(['rendue','annulee'].includes(st))return;
   const e=d.echantillons;const all=d.demande_analyses.length&&d.demande_analyses.every(da=>{const a=da.catalogue_analyses;return a.type_resultat==='bacterio'?CUL[da.id].statut==='valide_bio':da.resultats&&asArr(da.resultats)[0]?.statut==='valide_bio'});
@@ -546,8 +664,9 @@ ACT['dem-annule']=async()=>{if(!confirm('Annuler cette demande ?'))return;await 
 
 function resBlock(da,a){const r=asArr(da.resultats)[0];const st=r?.statut;const lock=st==='valide_bio';
   const ref=a.valeur_min!=null||a.valeur_max!=null?`${a.valeur_min??''} – ${a.valeur_max??''}`:'';
+  const refb=(()=>{const lo=a.valeur_min,hi=a.valeur_max,v=r?.valeur_num;if(lo==null||hi==null||v==null||a.type_resultat==='texte')return '';const sp=(hi-lo)||1,s0=lo-sp/2,s1=hi+sp/2,pc=x=>Math.max(2,Math.min(98,(x-s0)/(s1-s0)*100));return `<span class="refbar" aria-hidden="true"><u style="left:${pc(lo)}%;width:${pc(hi)-pc(lo)}%"></u><s class="${v<lo||v>hi?'out':''}" style="left:${pc(v)}%"></s></span>`})();
   const val=a.type_resultat==='texte'?`<input id="rv-${da.id}" value="${esc(r?.valeur_texte||'')}" ${lock?'disabled':''} style="width:220px">`:`<input id="rv-${da.id}" inputmode="decimal" value="${esc(r?.valeur_num??'')}" ${lock?'disabled':''} style="width:110px">`;
-  return `<div class="ana"><b>${esc(a.nom)}</b> <span class="hint">${esc(a.section)}</span><div class="row" style="margin-top:6px">${val}<span class="muted">${esc(a.unite||'')}</span><span class="hint">${ref?'Valeurs de référence : '+esc(ref):''}</span>
+  return `<div class="ana"><b>${esc(a.nom)}</b> <span class="hint">${esc(a.section)}</span><div class="row" style="margin-top:6px">${val}<span class="muted">${esc(a.unite||'')}</span>${refb}<span class="hint">${ref?'Valeurs de référence : '+esc(ref):''}</span>
    ${r?.interpretation&&r.interpretation!=='normal'?`<span class="tag c">${esc(r.interpretation)}</span>`:''}<span class="tag">${r?esc(ST_RES[st]):'à saisir'}</span>
    ${lock?'':`<button class="s" data-act="res-save" data-da="${da.id}">Enregistrer</button>`}
    ${r&&st==='saisi'?`<button class="s" data-act="res-vt" data-da="${da.id}">Valider (technique)</button>`:''}
@@ -564,7 +683,7 @@ function bactBlock(da,a){const c=CUL[da.id],lock=c.statut==='valide_bio';
   return `<div class="ana"><b>${esc(a.nom)}</b> <span class="hint">Bactériologie</span> <span class="tag">${c.id?esc(ST_RES[c.statut]):'à saisir'}</span>${c.isolat?' <span class="tag">transmis à la surveillance RAM</span>':''}
    <div class="row"><label>Culture<select id="cc-${da.id}" ${lock?'disabled':''}><option value="positive"${c.culture==='positive'?' selected':''}>Positive</option><option value="negative"${c.culture==='negative'?' selected':''}>Négative</option></select></label>
    <label>Germe<select id="cg-${da.id}" ${lock?'disabled':''}><option value="">—</option>${REF.germes.map(g=>`<option value="${g.id}"${g.id==c.germe?' selected':''}>${esc(g.nom)}</option>`).join('')}</select></label></div>
-   ${c.rows.length?`<div class="chips">${c.rows.map((r,i)=>`<span class="chip">${esc(atbName(r.atb))} <b>${r.res}</b>${lock?'':`<button data-act="ast-del" data-da="${da.id}" data-i="${i}" aria-label="Retirer">×</button>`}</span>`).join('')}</div>`:''}
+   ${c.rows.length?`<div class="chips">${c.rows.map((r,i)=>`<span class="chip r${r.res}"><b>${r.res}</b>${esc(atbName(r.atb))}${lock?'':`<button data-act="ast-del" data-da="${da.id}" data-i="${i}" aria-label="Retirer">×</button>`}</span>`).join('')}</div>`:''}
    ${lock?'':`<div class="row"><label>Antibiotique<select id="ca-${da.id}">${REF.atb.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label><label>Résultat<select id="cs-${da.id}"><option>S</option><option>I</option><option>R</option></select></label><button class="s" data-act="ast-add" data-da="${da.id}">Ajouter</button>
    <button class="s" data-act="cul-save" data-da="${da.id}">Enregistrer la culture</button>
    ${c.id&&c.statut==='saisi'?`<button class="s" data-act="cul-vt" data-da="${da.id}">Valider (technique)</button>`:''}
@@ -596,7 +715,7 @@ ACT['pay-rem']=async()=>{const r=parseFloat($('payRem').value)||0,f=DD.factures;
   await ok(sb.from('factures').update({remise:r,statut:paid>=net&&paid>0?'payee':paid>0?'partielle':'impayee'}).eq('id',f.id));await reload()};
 
 /* Compte rendu imprimable */
-ACT['cr-print']=()=>{const d=DD,p=d.patients,lab=(REF.labs.find(x=>x.id===d.laboratoire_id)||{}).nom||'';
+ACT['cr-print']=()=>{const d=DD,p=d.patients;if(!p)throw new Error('Identité du patient non disponible pour ce compte.');const lab=(REF.labs.find(x=>x.id===d.laboratoire_id)||{}).nom||'';
   const atbName=id=>(REF.atb.find(x=>x.id===id)||{}).nom||'?';let partiel=false;
   const body=d.demande_analyses.map(da=>{const a=da.catalogue_analyses;
     if(a.type_resultat==='bacterio'){const c=CUL[da.id];if(c.statut!=='valide_bio'){partiel=true;return `<tr><td colspan="3"><b>${esc(a.nom)}</b> : en cours</td></tr>`}
@@ -621,7 +740,7 @@ async function loadPai(){const {data}=await ok(sb.from('demande_analyses').selec
   const rows=data.filter(x=>x.demandes&&!['rendue','annulee'].includes(x.demandes.statut)).map(x=>{const bact=x.catalogue_analyses.type_resultat==='bacterio';const s=bact?cm.get(x.id):asArr(x.resultats)[0]?.statut;return{...x,s:s||'a_saisir'}}).filter(x=>x.s!=='valide_bio');
   const f=$('paiF').value,list=rows.filter(x=>!f||x.s===f).sort((a,b)=>(b.demandes.urgence-a.demandes.urgence)||(a.id-b.id));
   const L={a_saisir:'À saisir',saisi:'À valider (technique)',valide_tech:'À valider (biologiste)'};
-  $('paiOut').innerHTML=list.length?`<p class="hint">${list.length} analyse(s). Les urgences sont en tête.</p><div class="scroll"><table><thead><tr><th>Demande</th><th>Patient</th><th>Analyse</th><th>Section</th><th>État</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td class="m">${esc(x.demandes.numero)}${x.demandes.urgence?' <span class="tag c">urgent</span>':''}</td><td>${esc(x.demandes.patients?.nom||'')} ${esc(x.demandes.patients?.prenom||'')}</td><td>${esc(x.catalogue_analyses.nom)}</td><td>${esc(x.catalogue_analyses.section)}</td><td>${L[x.s]}</td><td><button class="s" data-act="dem-open" data-id="${x.demande_id}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Rien à traiter.</p>'}
+  $('paiOut').innerHTML=list.length?`<p class="hint">${list.length} analyse(s). Les urgences sont en tête.</p><div class="scroll"><table><thead><tr><th>Demande</th><th>Patient</th><th>Analyse</th><th>Section</th><th>État</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td class="m">${esc(x.demandes.numero)}${x.demandes.urgence?' <span class="tag c">urgent</span>':''}</td><td>${x.demandes.patients?esc(x.demandes.patients.nom)+' '+esc(x.demandes.patients.prenom||''):'—'}</td><td>${esc(x.catalogue_analyses.nom)}</td><td>${esc(x.catalogue_analyses.section)}</td><td>${L[x.s]}</td><td><button class="s" data-act="dem-open" data-id="${x.demande_id}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Rien à traiter.</p>'}
 
 /* ---------- Caisse ---------- */
 LOAD.cai=async()=>{$('caiF').onchange=safe(loadCai);await loadCai()};
@@ -649,6 +768,9 @@ ACT['cat-save']=async d=>{const n=x=>{const v=$(x+'-'+d.id).value.trim();return 
   await ok(sb.from('catalogue_analyses').update(body).eq('id',d.id));toast('Analyse mise à jour');await loadRefsLims()};
 FORM['cat-new']=async v=>{await ok(sb.from('catalogue_analyses').insert({code:v.code.trim().toUpperCase(),nom:v.nom.trim(),section:v.section.trim(),type_echantillon:nz(v.type_echantillon.trim()),type_resultat:v.type_resultat,unite:nz(v.unite.trim()),prix:+v.prix||0}));toast('Analyse ajoutée');await loadRefsLims();renderCat()};
 FORM['presc-new']=async v=>{await ok(sb.from('prescripteurs').insert({nom:v.nom.trim(),service:nz(v.service.trim())}));toast('Prescripteur ajouté');await loadRefsLims();renderCat()};
+ACT['presc-add']=async()=>{const nom=$('prNom').value.trim();if(!nom)throw new Error('Saisissez le nom du prescripteur.');
+  const {data}=await ok(sb.from('prescripteurs').insert({nom,service:nz($('prSrv').value.trim())}).select('id').single());
+  await loadRefsLims();const sel=$('demPresc');sel.innerHTML='<option value="">Aucun</option>'+PRESC.map(p=>`<option value="${p.id}">${esc(p.nom)}${p.service?' ('+esc(p.service)+')':''}</option>`).join('');sel.value=data.id;$('prNom').value='';$('prSrv').value='';toast('Prescripteur ajouté')};
 
 /* ---------- Stock ---------- */
 LOAD.sto=async()=>{const [r,m]=await Promise.all([ok(sb.from('reactifs').select('*,lots_reactifs(*)').eq('actif',true).order('nom')),ok(sb.from('mouvements_stock').select('*,lots_reactifs(numero_lot,reactifs(nom))').order('id',{ascending:false}).limit(25))]);
@@ -675,6 +797,35 @@ LOAD.qua=async()=>{await loadRefsLims();const [c,n]=await Promise.all([ok(sb.fro
 FORM['cq-new']=async v=>{const m=+v.mes,c=+v.cible,sd=v.sd===''?null:+v.sd;await ok(sb.from('controles_qualite').insert({analyse_id:+v.analyse,niveau:nz(v.niveau.trim()),valeur_mesuree:m,valeur_cible:c,ecart_type:sd,conforme:sd?Math.abs(m-c)<=2*sd:null,commentaire:nz(v.com.trim())}));toast('Contrôle enregistré');LOAD.qua()};
 FORM['nc-new']=async v=>{await ok(sb.from('non_conformites').insert({type:v.type,description:v.description.trim(),action_corrective:nz(v.action.trim())}));toast('Non-conformité déclarée');LOAD.qua()};
 ACT['nc-close']=async d=>{await ok(sb.from('non_conformites').update({statut:'cloturee'}).eq('id',d.id));LOAD.qua()};
+
+
+/* ---------- Équipe (biologiste) ---------- */
+const FONC_LBL={biologiste:'Biologiste',technicien:'Technicien',accueil:'Accueil',caissier:'Caissier',responsable_qualite:'Responsable qualité'};
+async function appelEquipe(body){
+  const {data,error}=await sb.functions.invoke('gerer-equipe',{body});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}
+  if(data&&data.error)throw new Error(data.error);
+  return data}
+LOAD.eq=async()=>{
+  const {data}=await ok(sb.from('utilisateurs').select('id,email,fonction').order('fonction').order('email'));
+  const nTech=data.filter(u=>u.fonction==='technicien').length;
+  $('eqOut').innerHTML=`<p class="hint">Vous créez ici les comptes de votre laboratoire. Le <b>technicien</b> saisit et valide techniquement les résultats : il ne voit ni l'identité des patients ni la caisse, et ne crée pas de demandes. L'<b>accueil</b> enregistre les patients, les demandes d'analyses et les paiements. Seul le biologiste fait la validation finale.</p>
+  <div class="kpis"><div class="kpi ${nTech>=4?'bad':''}"><b>${nTech} / 4</b><span>techniciens</span></div><div class="kpi"><b>${data.filter(u=>u.fonction==='accueil').length}</b><span>comptes accueil</span></div></div>
+  <div class="scroll"><table><thead><tr><th>E-mail</th><th>Fonction</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.email)}${u.id===ME_ID?' <span class="tag">vous</span>':''}</td><td>${esc(FONC_LBL[u.fonction]||u.fonction)}</td><td>${u.id===ME_ID||u.fonction==='biologiste'?'':`<button class="s" data-act="eq-pw" data-id="${u.id}" data-e="${esc(u.email)}">Nouveau mot de passe</button> <button class="s" data-act="eq-del" data-id="${u.id}" data-e="${esc(u.email)}">Retirer</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <form data-form="eq-new" class="box"><h2 style="margin-top:0">Nouveau compte</h2><div class="grid">
+   <label>E-mail<input name="email" type="email" required maxlength="120" autocomplete="off"></label>
+   <label>Fonction<select name="fonction"><option value="technicien"${nTech>=4?' disabled':''}>Technicien${nTech>=4?' (4 sur 4)':''}</option><option value="accueil">Accueil</option></select></label>
+   <label>Mot de passe provisoire<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label></div>
+   <div class="row"><button class="p" type="submit">Créer le compte</button><span class="hint">Remettez le mot de passe à la personne en main propre ; elle pourra le changer ensuite (bouton en haut de page).</span></div></form>`};
+FORM['eq-new']=async(v,f)=>{const btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  try{await appelEquipe({action:'creer',email:v.email,password:v.password,fonction:v.fonction});toast('Compte créé : '+v.email);await LOAD.eq()}finally{btn.disabled=false}};
+ACT['eq-pw']=async d=>{const p=prompt('Nouveau mot de passe provisoire pour '+d.e+' (8 caractères minimum) :');if(!p)return;await appelEquipe({action:'mot_de_passe',id:d.id,password:p});toast('Mot de passe changé')};
+ACT['eq-del']=async d=>{if(!confirm('Retirer le compte '+d.e+' ? La personne ne pourra plus se connecter. Ses saisies passées sont conservées.'))return;await appelEquipe({action:'retirer',id:d.id});toast('Compte retiré');await LOAD.eq()};
+
+/* ---------- Mot de passe personnel ---------- */
+$('bPw').onclick=()=>{$('pwBox').innerHTML=`<form data-form="pw-me" class="box"><div class="row" style="margin-top:0"><label>Nouveau mot de passe<input name="p1" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label><label>Confirmer<input name="p2" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label><button class="p" type="submit">Enregistrer</button><button class="s" type="button" data-act="pw-close">Annuler</button></div></form>`};
+ACT['pw-close']=()=>{$('pwBox').innerHTML=''};
+FORM['pw-me']=async v=>{if(v.p1!==v.p2)throw new Error('Les deux mots de passe sont différents.');const {error}=await sb.auth.updateUser({password:v.p1});if(error)throw error;$('pwBox').innerHTML='';toast('Mot de passe changé')};
 
 /* ---------- Démarrage ---------- */
 (async()=>{const {data}=await sb.auth.getSession();if(data.session)await afterLogin(data.session);else show('login')})();
