@@ -55,6 +55,38 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .logotile img{display:block;width:100%;height:auto}
 .brand span#brandLab,.brand span:not(.logotile){font-size:12.5px;color:#B4C4E4;text-align:center}
 #vLogin .hero .brand{max-width:340px;padding:0}
+
+/* --- en-tête, pied de page, page À propos --- */
+#vApp>.tabs{grid-row:1/span 30}
+.topact{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.topact .date{font-size:13px;color:var(--muted);text-transform:capitalize}
+.topact button{height:40px;padding:0 14px;font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
+.topact svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header .pagehead{border-bottom:1px solid var(--line);padding-bottom:14px}
+.sitefoot{grid-column:2;margin:12px 40px 0;border-top:1px solid var(--line);padding:26px 0 22px;color:var(--muted);font-size:13px}
+.sitefoot .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:24px}
+.sitefoot h3{font:600 12px var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--ink);margin:0 0 8px}
+.sitefoot b.nm{font:600 16px var(--head);color:var(--ink)}
+.sitefoot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.sitefoot a,.sitefoot button.lnk{color:var(--accent);background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:none;text-align:left}
+.sitefoot a:hover,.sitefoot button.lnk:hover{text-decoration:underline}
+.sitefoot .legal{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px}
+.stripe{height:4px;border-radius:999px;margin:0 0 14px;width:84px;background:linear-gradient(90deg,#E80010 0 33.33%,#F8D000 33.33% 66.66%,#007A2F 66.66%)}
+.about{display:flex;flex-direction:column;gap:18px}
+.about .lead{font-size:16px;line-height:1.6;max-width:760px;margin:0}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mod b{display:block;font:600 15px var(--head);margin-bottom:4px}.mod span{font-size:13.5px;color:var(--muted)}
+.chans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.chan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.chan small{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.chan .v{font:600 16px var(--head);word-break:break-word}.chan .v a{color:var(--accent);text-decoration:none}.chan .v a:hover{text-decoration:underline}
+.chan .none{font:400 14px var(--font);color:var(--muted);font-style:italic}
+.chan.urg{border-color:#E8A9A2;background:var(--bad-bg)}
+.chan.urg small{color:var(--crit)}
+@media (max-width:900px){.sitefoot{margin:12px 16px 0}.sitefoot .cols{grid-template-columns:1fr}.topact .date{display:none}}
+.loginfoot{margin-top:18px;font-size:12.5px;color:var(--muted);text-align:center;max-width:420px}
+@media print{.sitefoot,.topact{display:none}}
 /* --- cartes et indicateurs --- */
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:420px;margin:0}
@@ -133,7 +165,7 @@ details>summary{cursor:pointer;padding:6px 0}
 #vLogin .hero li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23002868' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat;margin-top:2px}
 #vLogin .hero .dish{position:absolute;right:-90px;bottom:-90px;width:360px;height:360px;border-radius:50%;border:2px solid rgba(255,255,255,.14);opacity:.9}
 #vLogin .hero .dish:after{content:"";position:absolute;inset:40px;border-radius:50%;border:2px solid rgba(255,255,255,.1)}
-#vLogin .formside{display:flex;align-items:center;justify-content:center;padding:32px}
+#vLogin .formside{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px}
 @media (max-width:900px){
  #vApp{display:flex;flex-direction:column;min-height:0}
  #vApp>.tabs{order:-1;position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;gap:4px}
@@ -169,12 +201,12 @@ button.p:focus-visible,button.s:focus-visible,.tab:focus-visible{outline-color:#
       <div class="row"><button class="p" id="bLogin" type="submit" style="width:100%">Se connecter</button></div>
       <div id="loginMsg"></div>
     </form>
-  </div></div>
+  </div><p class="loginfoot" id="loginFoot"></p></div>
 </section>
 
 <section id="vApp" hidden>
   <header>
-    <div class="pagehead"><div><div class="crumb" id="crumb">LABO360 Guinée</div><h1 id="pageTitle">Accueil</h1></div></div>
+    <div class="pagehead"><div><div class="crumb" id="crumb">LABO360 Guinée</div><h1 id="pageTitle">Accueil</h1></div><div class="topact"><span class="date" id="today"></span><button class="s" type="button" data-go="apr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8v.01"/></svg>Aide et contact</button></div></div>
   </header>
   <div id="pwBox"></div>
   <div class="tabs" role="tablist">
@@ -193,6 +225,7 @@ button.p:focus-visible,button.s:focus-visible,.tab:focus-visible{outline-color:#
     <button class="tab ram" role="tab" data-t="imp" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"/></svg><span>Importer un fichier</span></button>
     <button class="tab ram" role="tab" data-t="sai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Saisir un antibiogramme</span></button>
     <button class="tab ram" role="tab" data-t="phe" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></svg><span>Phénotypes à confirmer</span></button>
+    <button class="tab" role="tab" data-t="apr" aria-selected="false" style="margin-top:8px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8v.01"/></svg><span>À propos et contact</span></button>
     <div class="sidefoot"><span class="av" id="av">?</span><div><div id="who"></div></div></div>
     <div class="sidebtns"><button id="bPw" type="button">Changer mon mot de passe</button><button id="bOut" type="button">Se déconnecter</button></div>
   </div>
@@ -267,8 +300,10 @@ button.p:focus-visible,button.s:focus-visible,.tab:focus-visible{outline-color:#
     <div id="pheForm"></div>
   </div>
 
+  <div class="panel" id="p-apr" hidden><div class="about" id="aprOut"></div></div>
   <h2 id="hLot" hidden>Lot prêt à envoyer</h2>
   <div class="panel" style="border-radius:6px" id="lot" hidden></div>
+<footer class="sitefoot" id="siteFoot" role="contentinfo"></footer>
 </section>
 <p class="hint" id="boot">Chargement…</p>
 <div id="toast" class="toast" hidden role="status"></div>
@@ -348,7 +383,7 @@ async function afterLogin(session){
   $('av').textContent=(u.email||'?').slice(0,2).toUpperCase();$('brandLab').textContent=lab?lab.nom:(u.role==='admin'?'Administration':'Guinée');
   const canWrite=u.role==='admin'||u.role==='laboratoire';
   const isLab=u.role==='laboratoire';
-  const ALLOWED=isLab?(TABS_FONCTION[u.fonction]||['home']):(u.role==='admin'?['dash','imp','sai','phe']:['dash']);
+  const ALLOWED=[...(isLab?(TABS_FONCTION[u.fonction]||['home']):(u.role==='admin'?['dash','imp','sai','phe']:['dash'])),'apr'];
   document.querySelectorAll('.tab').forEach(b=>b.hidden=!ALLOWED.includes(b.dataset.t));
   $('sepRam').hidden=!(isLab&&ALLOWED.includes('dash'));
   $('pl').innerHTML='<option value="">Tous</option>'+(u.role==='admin'?REF.labs:REF.labs.filter(x=>x.id===u.laboratoire_id)).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('');
@@ -369,11 +404,71 @@ $('fLogin').onsubmit=async e=>{e.preventDefault();$('bLogin').disabled=true;$('l
   $('pw').value='';await afterLogin(data.session)};
 $('bOut').onclick=async()=>{await sb.auth.signOut();ME=null;LOT=[];TR=null;DD=null;CAT=[];PRESC=[];['patOut','demOut','demDetail','demForm','patForm','paiOut','caiOut','catOut','stoOut','quaOut','homeOut'].forEach(i=>$(i).innerHTML='');show('login')};
 
+
+/* ---------- Coordonnées de l'organisation (à renseigner) ----------
+   Laissez une valeur vide pour qu'elle n'apparaisse pas dans le pied de page ;
+   la page « À propos et contact » affichera alors « À renseigner ». */
+const CONTACT={organisation:'LABO360 Guinée',
+  adresse:'',ville:'',pays:'Guinée',
+  telephone:'',whatsapp:'',email:'',siteWeb:'',horaires:'',
+  urgenceRam:'',facebook:'',linkedin:''};
+const VERSION='1.0';
+const httpOk=u=>/^https:\/\/[^\s"<>]+$/i.test(u||'');
+const digits=v=>String(v||'').replace(/[^\d+]/g,'');
+const mailOk=v=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v||'');
+function linkOf(kind,v){if(!v)return '';
+  if(kind==='tel')return digits(v).length>=6?`<a href="tel:${esc(digits(v))}">${esc(v)}</a>`:esc(v);
+  if(kind==='wa'){const d=digits(v).replace(/^\+/,'');return d.length>=6?`<a href="https://wa.me/${esc(d)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>`:esc(v)}
+  if(kind==='mail')return mailOk(v)?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:esc(v);
+  if(kind==='web')return httpOk(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\//i,''))}</a>`:esc(v);
+  return esc(v)}
+const adresseTxt=()=>[CONTACT.adresse,CONTACT.ville,CONTACT.pays].filter(Boolean).join(', ');
+function renderContact(){
+  const C=CONTACT,y=new Date().getFullYear();
+  const items=[['Adresse',adresseTxt()&&C.adresse?esc(adresseTxt()):''],['Téléphone',linkOf('tel',C.telephone)],['WhatsApp',linkOf('wa',C.whatsapp)],['E-mail',linkOf('mail',C.email)],['Site web',linkOf('web',C.siteWeb)],['Horaires',esc(C.horaires)]].filter(x=>x[1]);
+  $('siteFoot').innerHTML=`<div class="stripe" aria-hidden="true"></div><div class="cols">
+    <div><b class="nm">${esc(C.organisation)}</b><p style="margin:6px 0 0;max-width:380px">Système de gestion de laboratoire et de surveillance de la résistance aux antimicrobiens (RAM).</p></div>
+    <div><h3>Liens utiles</h3><ul><li><button class="lnk" type="button" data-go="apr">À propos de nous</button></li><li><button class="lnk" type="button" data-go="apr">Contact et assistance</button></li></ul></div>
+    <div><h3>Nous joindre</h3>${items.length?'<ul>'+items.map(([k,v])=>`<li><span>${k} : </span>${v}</li>`).join('')+'</ul>':'<p style="margin:0">Coordonnées à venir. Rendez-vous dans « À propos et contact ».</p>'}</div></div>
+    <div class="legal"><span>© ${y} ${esc(C.organisation)}. Tous droits réservés.</span><span>Les données de santé sont confidentielles. Version ${VERSION}</span></div>`;
+  $('loginFoot').innerHTML=`© ${y} ${esc(C.organisation)}`+(C.email&&mailOk(C.email)?` · Assistance : ${linkOf('mail',C.email)}`:'');
+  $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const none='<span class="none">À renseigner</span>';
+  const ch=(t,v,cls)=>`<div class="chan ${cls||''}"><small>${t}</small><div class="v">${v||none}</div></div>`;
+  $('aprOut').innerHTML=`
+   <section class="box" style="margin-top:0"><div class="stripe" aria-hidden="true"></div><h2 style="margin-top:0">À propos de ${esc(C.organisation)}</h2>
+    <p class="lead">${esc(C.organisation)} aide les laboratoires de biologie médicale à gérer leur activité, du prélèvement au compte rendu validé par le biologiste, et à alimenter une surveillance de la résistance aux antimicrobiens. Chaque laboratoire garde la maîtrise de ses données de patients.</p></section>
+   <section><h2 style="margin-top:0">Ce que le logiciel couvre</h2><div class="mods">
+    <div class="mod"><b>Suivi des patients</b><span>Fiche patient, demandes d'analyses et prescripteurs.</span></div>
+    <div class="mod"><b>Analyses de laboratoire</b><span>Prélèvements, réception, résultats, validation technique puis biologique, compte rendu imprimable.</span></div>
+    <div class="mod"><b>Qualité</b><span>Contrôles qualité, non-conformités et traçabilité des actions.</span></div>
+    <div class="mod"><b>Caisse et stock</b><span>Facturation, encaissements, réactifs, lots et dates de péremption.</span></div>
+    <div class="mod"><b>Surveillance RAM</b><span>Antibiogrammes S, I, R, phénotypes à confirmer et alertes de résistance.</span></div>
+    <div class="mod"><b>Tableaux de bord et rapports</b><span>Taux de résistance par germe, antibiotique, année et laboratoire.</span></div></div></section>
+   <section class="box" style="margin-top:0"><h2 style="margin-top:0">Confidentialité et sécurité</h2>
+    <p style="margin:0;max-width:760px">L'identité d'un patient n'est visible que par l'accueil et le biologiste de son laboratoire. Les cultures transmises à la surveillance RAM ne contiennent ni nom ni numéro de téléphone. Chaque laboratoire ne voit que ses propres données. Seul le biologiste fait la validation finale d'un résultat, et les actions sensibles sont enregistrées.</p></section>
+   <section><h2 style="margin-top:0">Nous contacter</h2><div class="chans">
+    ${ch('Téléphone',linkOf('tel',C.telephone))}${ch('WhatsApp',linkOf('wa',C.whatsapp))}${ch('E-mail',linkOf('mail',C.email))}
+    ${ch('Adresse',C.adresse?esc(adresseTxt()):'')}${ch('Horaires',esc(C.horaires))}${ch('Site web',linkOf('web',C.siteWeb))}
+    ${ch('Facebook',linkOf('web',C.facebook))}${ch('LinkedIn',linkOf('web',C.linkedin))}
+    ${ch('Urgence RAM (phénotype critique confirmé)',linkOf('tel',C.urgenceRam),'urg')}</div></section>
+   <section class="box" style="margin-top:0"><h2 style="margin-top:0">Quel canal choisir ?</h2>
+    <div class="scroll" style="border:none"><table><thead><tr><th>Besoin</th><th>Canal conseillé</th></tr></thead><tbody>
+     <tr><td>SARM, VRE ou carbapénémase confirmé : prévenir le responsable de la lutte contre la RAM et l'autorité sanitaire</td><td>Téléphone, ligne d'urgence RAM</td></tr>
+     <tr><td>Panne bloquante ou connexion impossible</td><td>Téléphone, puis WhatsApp</td></tr>
+     <tr><td>Question d'utilisation ou capture d'écran à montrer</td><td>WhatsApp</td></tr>
+     <tr><td>Demande de rapport, formation, facturation du service, suggestion</td><td>E-mail</td></tr>
+     <tr><td>Compte d'un technicien ou de l'accueil</td><td>Le biologiste le crée lui-même dans l'onglet Équipe</td></tr></tbody></table></div>
+    <p class="hint" style="margin:12px 0 0">Pour signaler un problème, indiquez le laboratoire, votre nom, la page concernée, l'heure et le message affiché (une capture d'écran aide). N'envoyez jamais de mot de passe ni d'identité de patient par WhatsApp ou par e-mail.</p></section>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&ME)tab(b.dataset.go)});
+renderContact();
+
 /* ---------- Onglets ---------- */
-const PANELS=['home','pat','dem','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe'];
-const TITRES={home:'Accueil',pat:'Patients',dem:'Demandes',pai:'Paillasse',cai:'Caisse',cat:'Catalogue',sto:'Stock',qua:'Qualité',eq:'Équipe',dash:'Tableau de bord',imp:'Importer un fichier',sai:'Saisir un antibiogramme',phe:'Phénotypes à confirmer'};
+const PANELS=['home','pat','dem','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe','apr'];
+const TITRES={home:'Accueil',pat:'Patients',dem:'Demandes',pai:'Paillasse',cai:'Caisse',cat:'Catalogue',sto:'Stock',qua:'Qualité',eq:'Équipe',dash:'Tableau de bord',imp:'Importer un fichier',sai:'Saisir un antibiogramme',phe:'Phénotypes à confirmer',apr:'À propos et contact'};
 function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  $('pageTitle').textContent=TITRES[t]||'';$('crumb').textContent=['dash','imp','sai','phe'].includes(t)?'Surveillance RAM':'Laboratoire';
+  $('pageTitle').textContent=TITRES[t]||'';$('crumb').textContent=['dash','imp','sai','phe'].includes(t)?'Surveillance RAM':t==='apr'?'Aide':'Laboratoire';
   PANELS.forEach(x=>$('p-'+x).hidden=x!==t);
   const wr=t==='imp'||t==='sai';$('hLot').hidden=!wr;$('lot').hidden=!wr;if(t==='dash'&&ME)loadDash();if(t==='phe'&&ME)loadPhe();if(ME&&ME.role==='laboratoire')tabLoad(t)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
