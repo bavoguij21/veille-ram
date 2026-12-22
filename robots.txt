@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bavoguij21.github.io/veille-ram/sitemap.xml
