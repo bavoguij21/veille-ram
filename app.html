@@ -112,6 +112,9 @@ header .pagehead{border-bottom:1px solid var(--line);padding-bottom:14px}
 .filters label{flex:1 1 170px}.filters select,.filters input{width:100%}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.sps{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-top:8px}
+.sp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 14px;border-top:1px solid var(--line)}.sp:first-child{border-top:0}
+.sp .c{font-family:var(--mono);font-size:14px;font-weight:600;min-width:150px}.sp .t{min-width:60px}.sp .e{flex:1 1 200px;min-width:0}.sp .a{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -225,6 +228,7 @@ button.p:focus-visible,button.s:focus-visible,.tab:focus-visible{outline-color:#
     <button class="tab" role="tab" data-t="home" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
     <button class="tab" role="tab" data-t="pat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Patients</span></button>
     <button class="tab" role="tab" data-t="dem" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/></svg><span>Demandes</span></button>
+    <button class="tab" role="tab" data-t="prel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg><span>Prélèvements</span></button>
     <button class="tab" role="tab" data-t="pai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span>Paillasse</span></button>
     <button class="tab" role="tab" data-t="cai" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2"/></svg><span>Caisse</span></button>
     <button class="tab" role="tab" data-t="cat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg><span>Catalogue</span></button>
@@ -246,6 +250,11 @@ button.p:focus-visible,button.s:focus-visible,.tab:focus-visible{outline-color:#
   <div class="panel" id="p-pat" hidden>
     <div class="row" style="margin-top:0"><label for="patQ" style="flex:1;min-width:220px">Rechercher<input id="patQ" placeholder="Nom, prénom, n° patient, téléphone" autocomplete="off"></label><button class="p" data-act="pat-form">Nouveau patient</button></div>
     <div id="patForm"></div><div id="patOut" style="margin-top:10px"></div>
+  </div>
+  <div class="panel" id="p-prel" hidden>
+    <p class="hint">Recevez le patient avec son code, prélevez chaque échantillon, puis validez : la demande est alors transmise au technicien. Vous ne voyez que le nom, le sexe et l'âge du patient.</p>
+    <div class="row" style="margin-top:0"><label for="prelV">Afficher<select id="prelV"><option value="0">À prélever</option><option value="1">Validés (2 derniers jours)</option></select></label><label for="prelQ">Rechercher<input id="prelQ" type="search" maxlength="60" placeholder="Code, n° de demande ou nom" autocomplete="off"></label><button class="s" data-act="prel-go">Actualiser</button></div>
+    <div id="prelOut" style="margin-top:10px"></div>
   </div>
   <div class="panel" id="p-dem" hidden>
     <div class="row" style="margin-top:0"><label for="demF">Statut<select id="demF"><option value="">Toutes</option><option value="enregistree">Enregistrées</option><option value="prelevee">Prélevées</option><option value="recue">Reçues</option><option value="en_cours">En cours</option><option value="validee">Validées</option><option value="rendue">Rendues</option><option value="annulee">Annulées</option></select></label><span class="hint" id="demHint">Pour créer une demande, choisissez d'abord un patient (onglet Patients).</span></div>
@@ -390,7 +399,7 @@ async function afterLogin(session){
   if(l.error||g.error||a.error){show('login');$('loginMsg').innerHTML='<div class="msg">Chargement impossible. Réessayez.</div>';return}
   REF={labs:l.data,germes:g.data,atb:a.data};buildMaps();
   const lab=REF.labs.find(x=>x.id===u.laboratoire_id);
-  $('who').textContent=u.email+' · '+({admin:'Administrateur',laboratoire:'Laboratoire : '+(lab?lab.nom:'?')+' ('+({biologiste:'biologiste',technicien:'technicien',accueil:'accueil',caissier:'caissier',responsable_qualite:'resp. qualité'}[u.fonction]||u.fonction)+')',clinicien:'Clinicien',autorite:'Autorité'}[u.role]||u.role);
+  $('who').textContent=u.email+' · '+({admin:'Administrateur',laboratoire:'Laboratoire : '+(lab?lab.nom:'?')+' ('+({biologiste:'biologiste',technicien:'technicien',accueil:'accueil',caissier:'caissier',responsable_qualite:'resp. qualité',preleveur:'salle de prélèvement'}[u.fonction]||u.fonction)+')',clinicien:'Clinicien',autorite:'Autorité'}[u.role]||u.role);
   $('av').textContent=(u.email||'?').slice(0,2).toUpperCase();$('brandLab').textContent=lab?lab.nom:(u.role==='admin'?'Administration':'Guinée');
   const canWrite=u.role==='admin'||u.role==='laboratoire';
   const isLab=u.role==='laboratoire';
@@ -499,8 +508,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 renderContact();
 
 /* ---------- Onglets ---------- */
-const PANELS=['home','pat','dem','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe','apr'];
-const TITRES={home:'Accueil',pat:'Patients',dem:'Demandes',pai:'Paillasse',cai:'Caisse',cat:'Catalogue',sto:'Stock',qua:'Qualité',eq:'Équipe',dash:'Tableau de bord',imp:'Importer un fichier',sai:'Saisir un antibiogramme',phe:'Phénotypes à confirmer',apr:'À propos et contact'};
+const PANELS=['home','pat','dem','prel','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe','apr'];
+const TITRES={home:'Accueil',pat:'Patients',dem:'Demandes',prel:'Prélèvements',pai:'Paillasse',cai:'Caisse',cat:'Catalogue',sto:'Stock',qua:'Qualité',eq:'Équipe',dash:'Tableau de bord',imp:'Importer un fichier',sai:'Saisir un antibiogramme',phe:'Phénotypes à confirmer',apr:'À propos et contact'};
 function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $('pageTitle').textContent=TITRES[t]||'';$('crumb').textContent=['dash','imp','sai','phe'].includes(t)?'Surveillance RAM':t==='apr'?'Aide':'Laboratoire';
   PANELS.forEach(x=>$('p-'+x).hidden=x!==t);
@@ -682,11 +691,12 @@ const ST_RES={saisi:'Saisi',valide_tech:'Validé (technique)',valide_bio:'Valid�
 const isBio=()=>ME&&(ME.role==='admin'||ME.fonction==='biologiste');
 let CAT=[],PRESC=[],ME_ID=null;
 const TABS_FONCTION={
-  biologiste:['home','pat','dem','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe'],
+  biologiste:['home','pat','dem','prel','pai','cai','cat','sto','qua','eq','dash','imp','sai','phe'],
   accueil:['home','pat','dem','cai'],
   caissier:['home','dem','cai'],
   technicien:['home','dem','pai','sto','qua','dash','imp','sai'],
-  responsable_qualite:['home','dem','pai','sto','qua','dash']};
+  responsable_qualite:['home','dem','pai','sto','qua','dash'],
+  preleveur:['home','prel']};
 const FRONT=['accueil','caissier','biologiste'];
 const isFront=()=>!!ME&&ME.role==='laboratoire'&&FRONT.includes(ME.fonction);
 async function loadRefsLims(){
@@ -696,6 +706,12 @@ const tabLoad=t=>{const f=LOAD[t];if(f)safe(f)()};
 
 /* ---------- Accueil ---------- */
 LOAD.home=async()=>{
+  if(ME.fonction==='preleveur'){
+    const [a,b]=await Promise.all([ok(sb.rpc('prelevements',{p_valides:false})),ok(sb.rpc('prelevements',{p_valides:true}))]);
+    const A=asArr(a.data),B=asArr(b.data),urg=A.filter(x=>x.urgence).length;
+    const k=(n,l,cls)=>`<div class="kpi ${cls||''}" data-act="goto" data-t="prel" style="cursor:pointer"><b>${n}</b><span>${l}</span></div>`;
+    $('homeOut').innerHTML=`<h2 style="margin-top:0">Aujourd'hui</h2><div class="kpis">${k(A.length,'demandes à prélever',A.length?'bad':'')}${k(urg,'dont urgentes',urg?'bad':'')}${k(B.length,'validées (2 derniers jours)')}</div>
+    <div class="row"><button class="p" data-act="goto" data-t="prel">Ouvrir les prélèvements</button></div>`;return}
   const cnt=q=>q.then(r=>{if(r.error)throw r.error;return r.count||0});
   const head=t=>sb.from(t).select('id',{count:'exact',head:true});
   const in30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
@@ -772,7 +788,7 @@ async function openDemande(id){
 function interp(v,min,max){if(v==null||isNaN(v))return null;if(min!=null&&v<min)return 'bas';if(max!=null&&v>max)return 'haut';return (min!=null||max!=null)?'normal':null}
 function renderDemande(){
   const d=DD,p=d.patients,f=d.factures,front=isFront();
-  const ech=d.echantillons.map(e=>`<tr><td class="m">${esc(e.code)}</td><td>${esc(e.type_echantillon)}</td><td>${e.date_prelevement?dtt(e.date_prelevement):`<button class="s" data-act="sp-prel" data-id="${e.id}">Marquer prélevé</button>`}</td><td>${e.date_reception?dtt(e.date_reception):`<button class="s" data-act="sp-rec" data-id="${e.id}">Réceptionner</button>`}</td><td>${e.conforme===false?`<span class="tag c">non conforme</span> ${esc(e.motif_non_conformite||'')}`:e.conforme?'conforme':`<button class="s" data-act="sp-nc" data-id="${e.id}">Non conforme</button>`}</td></tr>`).join('');
+  const ech=d.echantillons.map(e=>`<tr><td class="m">${esc(e.code)}</td><td>${esc(e.type_echantillon)}</td><td>${e.date_prelevement?dtt(e.date_prelevement)+(e.preleve_par?`<br><span class="muted">${esc(e.preleve_par)}</span>`:''):'<span class="muted">Non prélevé</span>'}</td><td>${e.date_reception?dtt(e.date_reception):(e.date_prelevement?`<button class="s" data-act="sp-rec" data-id="${e.id}">Réceptionner</button>`:'<span class="muted">—</span>')}</td><td>${e.conforme===false?`<span class="tag c">non conforme</span> ${esc(e.motif_non_conformite||'')}`:e.conforme?'conforme':`<button class="s" data-act="sp-nc" data-id="${e.id}">Non conforme</button>`}</td></tr>`).join('');
   const blocks=d.demande_analyses.map(da=>{const a=da.catalogue_analyses;return a.type_resultat==='bacterio'?bactBlock(da,a):resBlock(da,a)}).join('');
   const paid=f?asArr(f.paiements).reduce((s,x)=>s+Number(x.montant),0):0,net=f?Number(f.montant_total)-Number(f.remise):0,reste=Math.max(0,net-paid);
   const fac=f?`<h2>Facture ${esc(f.numero)}</h2><p>Total ${money(f.montant_total)} · remise ${money(f.remise)} · à payer <b>${money(net)}</b> · payé ${money(paid)} · reste <b>${money(reste)}</b> · statut ${esc(f.statut)}</p>
@@ -790,7 +806,7 @@ function stepper(d){const O=['enregistree','prelevee','recue','en_cours','valide
 ACT['dem-close']=()=>{DD=null;$('demDetail').innerHTML=''};
 async function refreshStatut(){const d=DD;let st=d.statut;if(['rendue','annulee'].includes(st))return;
   const e=d.echantillons;const all=d.demande_analyses.length&&d.demande_analyses.every(da=>{const a=da.catalogue_analyses;return a.type_resultat==='bacterio'?CUL[da.id].statut==='valide_bio':da.resultats&&asArr(da.resultats)[0]?.statut==='valide_bio'});
-  if(all)st='validee';else if(d.demande_analyses.some(da=>asArr(da.resultats)[0]||CUL[da.id].id))st='en_cours';else if(e.length&&e.every(x=>x.date_reception))st='recue';else if(e.some(x=>x.date_prelevement))st='prelevee';else st='enregistree';
+  if(all)st='validee';else if(d.demande_analyses.some(da=>asArr(da.resultats)[0]||CUL[da.id].id))st='en_cours';else if(e.some(x=>x.date_prelevement)&&e.filter(x=>x.date_prelevement).every(x=>x.date_reception))st='recue';else st=(d.statut==='enregistree')?'enregistree':'prelevee';
   if(st!==d.statut)await ok(sb.from('demandes').update({statut:st}).eq('id',d.id))}
 async function reload(){const id=DD.id;await openDemande(id);await refreshStatut();await openDemande(id);listDem()}
 const upEch=(id,patch)=>ok(sb.from('echantillons').update(patch).eq('id',id)).then(reload);
@@ -937,8 +953,34 @@ FORM['nc-new']=async v=>{await ok(sb.from('non_conformites').insert({type:v.type
 ACT['nc-close']=async d=>{await ok(sb.from('non_conformites').update({statut:'cloturee'}).eq('id',d.id));LOAD.qua()};
 
 
+/* ---------- Salle de prélèvement ---------- */
+let PREL_V=false,PREL_Q='';
+const prelCard=d=>{
+  const p=d.patient||{},ech=asArr(d.echantillons),todo=!PREL_V;
+  const fait=e=>!!e.preleve,imp=e=>!e.preleve&&e.conforme===false;
+  const pret=ech.length>0&&ech.every(e=>fait(e)||imp(e))&&ech.some(fait);
+  const rows=ech.map(e=>`<div class="sp"><span class="c">${esc(e.code)}</span><span class="t">${esc(e.type)}</span><span class="e">${fait(e)?`<span class="tag">prélevé</span> ${dtt(e.preleve)}${e.par?' · '+esc(e.par):''}`:imp(e)?`<span class="tag c">impossible</span> ${esc((e.motif||'').replace(/^Prélèvement impossible : /,''))}`:'<span class="muted">à prélever</span>'}</span>${todo?`<span class="a">${fait(e)||imp(e)?`<button class="s" data-act="prel-undo" data-id="${e.id}">Annuler</button>`:`<button class="p" data-act="prel-ok" data-id="${e.id}">Prélevé</button><button class="s" data-act="prel-no" data-id="${e.id}">Impossible</button>`}</span>`:''}</div>`).join('');
+  return `<div class="box"><div class="row" style="margin:0;justify-content:space-between"><div><h2 style="margin:0">${esc(p.nom||'')} ${esc(p.prenom||'')} ${d.urgence?'<span class="tag c">urgent</span>':''}</h2>
+   <span class="muted">${esc(p.sexe||'')} ${esc(age(p.naissance))} · Demande ${esc(d.numero)} · ${dtf(d.date)}${PREL_V?' · '+esc(ST_DEM[d.statut]||d.statut):''}</span></div></div>
+   <p style="margin:8px 0"><b>Analyses :</b> ${asArr(d.analyses).map(esc).join(', ')||'—'}</p>
+   <div class="sps" role="list" aria-label="Échantillons à étiqueter">${rows}</div>
+   ${todo?`<div class="row"><button class="p" data-act="prel-val" data-id="${d.id}"${pret?'':' disabled'}>Valider le prélèvement</button><span class="hint">${pret?'La demande sera transmise au technicien.':'Prélevez ou déclarez impossible chaque échantillon (au moins un prélevé) pour valider.'}</span></div>`:''}</div>`};
+LOAD.prel=async()=>{
+  $('prelV').value=PREL_V?'1':'0';
+  const r=await ok(sb.rpc('prelevements',{p_valides:PREL_V,p_q:PREL_Q||null}));
+  const L=asArr(r.data);
+  $('prelOut').innerHTML=L.length?`<p class="muted">${L.length} demande${L.length>1?'s':''}${PREL_V?'':' à prélever'}${L.length>=60?' (60 premières)':''}</p>`+L.map(prelCard).join(''):`<div class="box"><p style="margin:0">${PREL_Q?'Aucune demande ne correspond à cette recherche.':PREL_V?'Aucun prélèvement validé ces 2 derniers jours.':'Aucune demande en attente de prélèvement.'}</p></div>`};
+const prelRun=async(fn,msg)=>{await fn();if(msg)toast(msg);await LOAD.prel()};
+ACT['prel-go']=()=>{PREL_Q=$('prelQ').value.trim();PREL_V=$('prelV').value==='1';return LOAD.prel()};
+ACT['prel-ok']=d=>prelRun(()=>ok(sb.rpc('marquer_preleve',{p_echantillon:+d.id})),'Prélèvement enregistré');
+ACT['prel-no']=d=>{const m=(prompt('Motif (patient non à jeun, veine inaccessible, refus…) :')||'').trim();if(!m)return;if(m.length<3)return toast('Motif trop court (3 caractères minimum)');return prelRun(()=>ok(sb.rpc('prelevement_impossible',{p_echantillon:+d.id,p_motif:m.slice(0,180)})),'Marqué impossible')};
+ACT['prel-undo']=d=>prelRun(()=>ok(sb.rpc('annuler_prelevement',{p_echantillon:+d.id})),'Remis à prélever');
+ACT['prel-val']=d=>{if(!confirm('Valider le prélèvement ? La demande sera transmise au technicien et ne pourra plus être modifiée ici.'))return;return prelRun(()=>ok(sb.rpc('valider_prelevement',{p_demande:+d.id})),'Prélèvement validé : demande transmise au technicien')};
+$('prelV').onchange=()=>ACT['prel-go']();
+$('prelQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT['prel-go']()}});
+
 /* ---------- Équipe (biologiste) ---------- */
-const FONC_LBL={biologiste:'Biologiste',technicien:'Technicien',accueil:'Accueil',caissier:'Caissier',responsable_qualite:'Responsable qualité'};
+const FONC_LBL={biologiste:'Biologiste',technicien:'Technicien',accueil:'Accueil',caissier:'Caissier',responsable_qualite:'Responsable qualité',preleveur:'Salle de prélèvement'};
 async function appelEquipe(body){
   const {data,error}=await sb.functions.invoke('gerer-equipe',{body});
   if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}
@@ -946,13 +988,13 @@ async function appelEquipe(body){
   return data}
 LOAD.eq=async()=>{
   const {data}=await ok(sb.from('utilisateurs').select('id,email,fonction').order('fonction').order('email'));
-  const nTech=data.filter(u=>u.fonction==='technicien').length;
-  $('eqOut').innerHTML=`<p class="hint">Vous créez ici les comptes de votre laboratoire. Le <b>technicien</b> saisit et valide techniquement les résultats : il ne voit ni l'identité des patients ni la caisse, et ne crée pas de demandes. L'<b>accueil</b> enregistre les patients, les demandes d'analyses et les paiements. Seul le biologiste fait la validation finale.</p>
-  <div class="kpis"><div class="kpi ${nTech>=4?'bad':''}"><b>${nTech} / 4</b><span>techniciens</span></div><div class="kpi"><b>${data.filter(u=>u.fonction==='accueil').length}</b><span>comptes accueil</span></div></div>
+  const nTech=data.filter(u=>u.fonction==='technicien').length,nPrel=data.filter(u=>u.fonction==='preleveur').length;
+  $('eqOut').innerHTML=`<p class="hint">Vous créez ici les comptes de votre laboratoire. Le <b>technicien</b> saisit et valide techniquement les résultats : il ne voit ni l'identité des patients ni la caisse, et ne crée pas de demandes. L'<b>accueil</b> enregistre les patients, les demandes d'analyses et les paiements. La <b>salle de prélèvement</b> reçoit les demandes, prélève les échantillons puis les valide avant que le technicien ne les reçoive : elle ne voit que le nom, le sexe et l'âge du patient, et elle n'a pas de limite de comptes. Seul le biologiste fait la validation finale.</p>
+  <div class="kpis"><div class="kpi ${nTech>=4?'bad':''}"><b>${nTech} / 4</b><span>techniciens</span></div><div class="kpi"><b>${data.filter(u=>u.fonction==='accueil').length}</b><span>comptes accueil</span></div><div class="kpi"><b>${nPrel}</b><span>salle de prélèvement</span></div></div>
   <div class="scroll"><table><thead><tr><th>E-mail</th><th>Fonction</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.email)}${u.id===ME_ID?' <span class="tag">vous</span>':''}</td><td>${esc(FONC_LBL[u.fonction]||u.fonction)}</td><td>${u.id===ME_ID||u.fonction==='biologiste'?'':`<button class="s" data-act="eq-pw" data-id="${u.id}" data-e="${esc(u.email)}">Nouveau mot de passe</button> <button class="s" data-act="eq-del" data-id="${u.id}" data-e="${esc(u.email)}">Retirer</button>`}</td></tr>`).join('')}</tbody></table></div>
   <form data-form="eq-new" class="box"><h2 style="margin-top:0">Nouveau compte</h2><div class="grid">
    <label>E-mail<input name="email" type="email" required maxlength="120" autocomplete="off"></label>
-   <label>Fonction<select name="fonction"><option value="technicien"${nTech>=4?' disabled':''}>Technicien${nTech>=4?' (4 sur 4)':''}</option><option value="accueil">Accueil</option></select></label>
+   <label>Fonction<select name="fonction"><option value="technicien"${nTech>=4?' disabled':''}>Technicien${nTech>=4?' (4 sur 4)':''}</option><option value="accueil">Accueil</option><option value="preleveur">Salle de prélèvement</option></select></label>
    <label>Mot de passe provisoire<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label></div>
    <div class="row"><button class="p" type="submit">Créer le compte</button><span class="hint">Remettez le mot de passe à la personne en main propre ; elle pourra le changer ensuite (bouton en haut de page).</span></div></form>`};
 FORM['eq-new']=async(v,f)=>{const btn=f.querySelector('button[type=submit]');btn.disabled=true;
